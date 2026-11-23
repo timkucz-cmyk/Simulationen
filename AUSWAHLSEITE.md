@@ -74,7 +74,7 @@ in der Spielesammlung und der Lerntheke). Vorlage war der Entwurf
 
 ```
 ┌──────────────────────────────────────────────── .st-marke: 3 px rot | blau
-│ LMG │ Ludwig-Meyn-Gymnasium Uetersen      [opt. Knopf]  ← .st-leiste, 56 px
+│ LMG │ Ludwig-Meyn-Gymnasium Uetersen      [QR-Code]  ← .st-leiste, 56 px
 ├──────────────────────────────────────────────── Haarlinie weiß 14 %
 │ FACHSCHAFT MATHEMATIK UND PHYSIK          ← .st-kicker
 │ Simulationen                              ← .st-titel, 56 px, 700, weiß
@@ -223,3 +223,13 @@ dort vorhandene gleichnamige Tokens nicht doppelt definieren. Die Plattform-Rege
 - [ ] 375 px und 1280 px Breite ohne horizontales Scrollen.
 - [ ] Keine Konsolenfehler, auch nicht bei gesperrtem `localStorage`.
 - [ ] Anzahlen stimmen mit den Daten überein.
+
+## QR-Code zum Teilen (seit 2026-11-23)
+
+Tim: Alle LMG-Plattformen zeigen oben rechts einen Knopf „QR-Code“, damit die Lehrkraft die
+aktuelle Seite per Beamer teilen kann. Umsetzung: `assets/qr-teilen.js` (klassisches Skript,
+ohne Abhängigkeiten, auch über `file://`). Es hängt den Knopf automatisch in `.st-leiste-innen`
+(Startseite), in `header.kopf .krumen` (Katalog) und neben `.backlink` (Simulationen) ein; ein
+Klick öffnet ein Fenster mit großem QR-Code der aktuellen Adresse und „Link kopieren“. Der Code
+ist immer schwarz auf weiß. Andere Plattformen übernehmen die Datei unverändert (die Lerntheke
+hat dieselbe Datei unter `app/qr-teilen.js`).

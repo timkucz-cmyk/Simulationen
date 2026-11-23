@@ -11,6 +11,8 @@ Physikunterricht am Ludwig-Meyn-Gymnasium Uetersen.
    Simulation als `index.html` hineinlegen. Oben im Kopf einen Zurück-Link einbauen:
    `<a class="backlink noprint" href="../../../katalog.html?stufe=10&amp;fach=physik">← Alle Simulationen</a>`
    (Stufe und Fach anpassen; Vorlage inkl. CSS in `sims/physik/reihe-parallel/index.html`).
+   Vor `</body>` das Teilen-Skript einbinden (QR-Code-Knopf oben rechts, Tim 23.11.2026):
+   `<script src="../../../assets/qr-teilen.js" defer></script>`
    Lehrernotiz als zugeklappten Block „Für Lehrkräfte“ unten auf die Startseite der
    Simulation (Vorlage: `sims/mathe/binomische-formeln/index.html`).
 2. Vorschaubild erzeugen (Screenshot der Startansicht, 1200 × 750):

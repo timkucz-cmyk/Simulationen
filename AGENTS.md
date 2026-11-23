@@ -15,6 +15,8 @@ Mathe-/Physikunterricht am LMG Uetersen. Kein Build, keine Frameworks.
 - Daten bleiben `.js` (nicht `.json`), damit die Seiten auch per `file://` laufen.
 - Lokale Vorschau: `.Codex/launch.json` → `python -m http.server 8123`.
 - Simulationen in `sims/` sind eigenständige HTML-Dateien; nicht an das Portal-CSS koppeln.
-  Einzige Pflicht: Zurück-Link `.backlink` oben im Kopf auf `../../../katalog.html?stufe=…&fach=…`
-  (Vorlage: `sims/physik/reihe-parallel/index.html`).
+  Pflicht: Zurück-Link `.backlink` oben im Kopf auf `../../../katalog.html?stufe=…&fach=…`
+  (Vorlage: `sims/physik/reihe-parallel/index.html`) und vor `</body>`
+  `<script src="../../../assets/qr-teilen.js" defer></script>` – setzt rechts neben den Zurück-Link
+  den Knopf „QR-Code“ zum Teilen der Seite (Tim, 23.11.2026).
 - Texte auf Deutsch mit korrekten Umlauten und „deutschen Anführungszeichen“.
