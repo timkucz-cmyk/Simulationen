@@ -31,6 +31,8 @@ Schüler:innen kommen über einen Link oder QR-Code auf die Plattform und sollen
 Klicks** bei ihrem Material sein, ohne Dropdown-Menüs und ohne Suchfeld.
 
 1. **Klassenstufe** als große Kacheln (5 bis 10, E, Q1, Q2).
+   Zusätzlich Gruppe „Weitere“ mit der Kachel „Sonstiges“ (Zeichen „+“, id `sonstiges`) für Inhalte ohne Klassenstufe,
+   z. B. die Simulationen zu den Wissensplakaten (Tim, 29.11.2026). Nur ein Eintrag in `PLATTFORM.stufen`, keine Codeänderung.
 2. **Fach** als zwei breite Kacheln (Mathematik rot, Physik blau).
 3. Weiterleitung auf die Inhaltsseite der Plattform für genau diese Kombination.
 
