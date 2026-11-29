@@ -5,9 +5,20 @@ Mathe-/Physikunterricht am LMG Uetersen. Kein Build, keine Frameworks.
 
 - Neue Simulation: Ablauf in `README.md` („Neue Simulation veröffentlichen“). Nur
   `simulationen.js` ergänzen, `index.html`/`katalog.html` nicht anfassen.
-- Design: ausschließlich Tokens aus `assets/lmg.css` (LMG-Designsystem). Keine neuen Farben.
+- Design der Portalseiten (Startseite, Katalog) und älterer Simulationen: ausschließlich Tokens aus
+  `assets/lmg.css` (LMG-Designsystem). Keine neuen Farben.
   Ausnahme (Tim, 06.10.2026): Teilflächen im Flächenmodell (Mathe) in den Skriptfarben
   grün `#BCD684`, blau `#72BFE1`, rot `#EE705D`, orange `#FAC075` (Vorlage: `sims/mathe/binomische-formeln`).
+- **Neue Simulationen (Tim, 29.11.2026): im Plakat-Look** wie `sims/plakate/*` – dunkel, großes Kopfbild
+  (`<header class="top" style="background-image:url(bild.jpg)">`, Bild ca. 1600 × 1000 px, JPEG ≤ 300 KB, frei
+  lizenziert, Bildnachweis als `<p class="bildnachweis">` im Kopf), Kicker, Titel in Barlow-Versalien, Datenzeile,
+  Leitfrage, feiner weißer Rahmen; Stylesheet `sims/plakate/plakat.css` einbinden (aus `sims/<fach>/<id>/`:
+  `../../plakate/plakat.css`), `<html class="plakat kursraum">` (Hellblau). Hochformatige Motive als breiten Kopf
+  mit Motiv rechts und unscharf verlängertem Hintergrund setzen (`background-position:right center`). Akzent für
+  Mathe-Simulationen noch nicht festgelegt – bei der ersten Mathe-Simulation Tim fragen. Bestehende Simulationen
+  bleiben im hellen LMG-Design; die Startseite/der Katalog ebenfalls.
+- Stufe „Sonstiges“ (`id: "sonstiges"`, Tim, 29.11.2026): für Simulationen ohne Klassenstufe, z. B. die
+  Wissensplakat-Simulationen; deren Zurück-Link zeigt auf `katalog.html?stufe=sonstiges&fach=…`.
 - Lehrernotiz: zugeklappter Block „Für Lehrkräfte“ (`details.lehrkraft`) unten auf der
   Startseite der Simulation – Zweck, Vorwissen, Ablauf mit Zeiten, Hinweise.
 - Auswahlseite und ihre Regeln: `AUSWAHLSEITE.md`. Änderungen an Startseite oder Katalog
