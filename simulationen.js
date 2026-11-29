@@ -52,6 +52,7 @@ window.SIMULATIONEN = [
     thema: "Wissensplakat · Alltagstechnik",
     beschreibung: "Schieb einen Satelliten hoch und runter: Schwerkraft und Tempo verstellen seine Uhr – finde die Höhe, in der sie richtig geht.",
     pfad: "sims/plakate/gps-uhren/",
+    vorschau: "sims/plakate/gps-uhren/vorschau.png",
     sozialform: "Einzeln am iPad oder Handy (QR-Code am Plakat)",
     dauer: "5–10 min",
     datum: "2026-11-29"
@@ -64,6 +65,7 @@ window.SIMULATIONEN = [
     thema: "Wissensplakat · Alltagstechnik",
     beschreibung: "Sperr Licht im Glas ein: Totalreflexion an einer Grenzfläche und in einem gebogenen Lichtleiter.",
     pfad: "sims/plakate/glasfaser/",
+    vorschau: "sims/plakate/glasfaser/vorschau.png",
     sozialform: "Einzeln am iPad oder Handy (QR-Code am Plakat)",
     dauer: "5–10 min",
     datum: "2026-11-29"
@@ -76,6 +78,7 @@ window.SIMULATIONEN = [
     thema: "Wissensplakat · Alltagstechnik",
     beschreibung: "Lösch Lärm mit einer zweiten Welle aus – Interferenz wie im Noise-Cancelling-Kopfhörer, mit Ton.",
     pfad: "sims/plakate/gegenschall/",
+    vorschau: "sims/plakate/gegenschall/vorschau.png",
     sozialform: "Einzeln am iPad oder Handy (QR-Code am Plakat)",
     dauer: "5–10 min",
     datum: "2026-11-29"
@@ -88,6 +91,7 @@ window.SIMULATIONEN = [
     thema: "Wissensplakat · Alltagstechnik",
     beschreibung: "Stell die Bandlücke einer LED ein und sieh, welche Farbe entsteht – von Infrarot bis UV.",
     pfad: "sims/plakate/led-farbe/",
+    vorschau: "sims/plakate/led-farbe/vorschau.png",
     sozialform: "Einzeln am iPad oder Handy (QR-Code am Plakat)",
     dauer: "5–10 min",
     datum: "2026-11-29"
@@ -100,6 +104,7 @@ window.SIMULATIONEN = [
     thema: "Wissensplakat · Forschung",
     beschreibung: "Viele Kerne im heißen Plasma: Nur die schnellsten Paare überwinden die Abstoßung und verschmelzen. Mit abschaltbarem Magnetkäfig.",
     pfad: "sims/plakate/kernfusion/",
+    vorschau: "sims/plakate/kernfusion/vorschau.png",
     sozialform: "Einzeln am iPad oder Handy (QR-Code am Plakat)",
     dauer: "5–10 min",
     datum: "2026-11-29"
@@ -112,6 +117,7 @@ window.SIMULATIONEN = [
     thema: "Wissensplakat · Ingenieurtechnik",
     beschreibung: "Wind und Rotordurchmesser einstellen, Leistung in MW und Haushalten ablesen; mit Betz-Grenze, Nennleistung und Sturmabschaltung.",
     pfad: "sims/plakate/windkraft/",
+    vorschau: "sims/plakate/windkraft/vorschau.png",
     sozialform: "Einzeln am iPad oder Handy (QR-Code am Plakat)",
     dauer: "5–10 min",
     datum: "2026-11-29"
@@ -124,6 +130,7 @@ window.SIMULATIONEN = [
     thema: "Wissensplakat · Ingenieurtechnik",
     beschreibung: "Pumpen am kleinen Kolben: Gleicher Druck verstärkt die Kraft, doch der Weg wird im selben Maß kleiner.",
     pfad: "sims/plakate/hydraulik/",
+    vorschau: "sims/plakate/hydraulik/vorschau.png",
     sozialform: "Einzeln am iPad oder Handy (QR-Code am Plakat)",
     dauer: "5–10 min",
     datum: "2026-11-29"
@@ -136,6 +143,7 @@ window.SIMULATIONEN = [
     thema: "Wissensplakat · Universum",
     beschreibung: "Das Universum dehnt sich aus; jede Galaxie kann die Heimat sein, von der aus alle anderen fliehen (Hubble-Gesetz, Rotverschiebung).",
     pfad: "sims/plakate/urknall/",
+    vorschau: "sims/plakate/urknall/vorschau.png",
     sozialform: "Einzeln am iPad oder Handy (QR-Code am Plakat)",
     dauer: "5–10 min",
     datum: "2026-11-29"
