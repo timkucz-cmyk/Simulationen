@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="de" class="plakat kursraum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kernfusion · Wie heiß muss es sein?</title>
+<style>
+/* Tokens aus dem LMG-Designsystem (Werte wie in assets/lmg.css, hier eigenständig) */
+:root{
+  --surface-page:#ffffff; --surface-soft:#f6f6f4; --surface-sunken:#ecece8; --surface-ink:#1a1c1f;
+  --fg-1:#17181a; --fg-2:#3d4147; --fg-3:#646a72; --fg-4:#9097a0; --fg-5:#c2c7cd;
+  --line-1:#e4e5e3; --line-2:#cfd1cf; --line-3:#a8acaa;
+  --mathe:#B61E33; --mathe-soft:#f5e1e3;
+  --physik:#2C5282; --physik-soft:#e8eef5; --physik-line:#b9c8da; --physik-ink:#1d3a5c;
+  --ok:#3f6e3a; --ok-soft:#e7eee5; --warn:#8a6a1e; --warn-soft:#f3ecd9;
+  --hl-soft:#ede5f2; --hl-ink:#6b4a8a; --hl-line:#d6c5e0;
+  --radius-sm:4px; --radius-md:6px; --radius-lg:10px; --radius-pill:999px;
+  --shadow-1:0 1px 2px rgba(20,22,25,.04),0 1px 1px rgba(20,22,25,.03);
+  --shadow-2:0 2px 6px rgba(20,22,25,.05),0 1px 2px rgba(20,22,25,.04);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--surface-soft);color:var(--fg-1);
+  font-family:"Source Sans 3",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--physik);outline-offset:3px;border-radius:var(--radius-sm)}
+[hidden]{display:none!important}
+
+.brandline{height:4px;background:linear-gradient(90deg,var(--mathe) 0 50%,var(--physik) 50% 100%)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px 40px}
+@media (min-width:700px){.wrap{padding:0 32px 48px}}
+header.top{padding:14px 0 2px}
+.backlink{display:inline-block;margin:0 0 8px;font-size:.92rem;color:var(--fg-3);text-decoration:none}
+.backlink:hover{color:var(--fg-1);text-decoration:underline}
+.kicker{margin:0;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--physik)}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.15;margin:2px 0 0;letter-spacing:-.01em}
+.frage{margin:6px 0 0;font-size:clamp(18px,4.6vw,21px);line-height:1.35;font-weight:600;color:var(--physik-ink);max-width:42ch}
+
+.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:14px;align-items:start}
+@media (min-width:900px){.stage{grid-template-columns:minmax(0,1fr) 340px}}
+.card{background:var(--surface-page);border:1px solid var(--line-2);border-radius:var(--radius-lg);box-shadow:var(--shadow-1);overflow:hidden}
+.scene{position:relative}
+.scene canvas{display:block;width:min(100%,64vh);height:auto;aspect-ratio:1/1;margin:0 auto;touch-action:manipulation}
+.panel{padding:14px 16px 16px;display:flex;flex-direction:column;gap:14px}
+
+.rg-kopf{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600}
+.rg-kopf output{font-variant-numeric:tabular-nums;font-size:21px;font-weight:700;color:var(--physik-ink);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;touch-action:pan-y;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--physik) var(--p),var(--line-2) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;background:var(--physik);border:4px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);margin-top:-12px}
+input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:var(--line-2)}
+input[type=range]::-moz-range-progress{height:10px;border-radius:5px;background:var(--physik)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--physik);border:4px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.marken{position:relative;height:22px;font-size:13px;color:var(--fg-3)}
+.marken span{position:absolute;top:0;left:calc(17px + var(--f) * (100% - 34px));transform:translateX(-50%);white-space:nowrap;padding-top:6px}
+.marken span::before{content:"";position:absolute;left:50%;top:0;width:1.5px;height:5px;background:var(--line-3)}
+.marken span.links{transform:translateX(-17px)}
+.marken span.links::before{left:17px}
+
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:var(--radius-pill);padding:3px;background:var(--surface-soft)}
+.seg button{border:0;background:transparent;border-radius:var(--radius-pill);padding:6px 18px;min-height:44px;min-width:64px;cursor:pointer;color:var(--fg-2)}
+.seg button[aria-pressed="true"]{background:var(--physik);color:#fff;font-weight:600}
+.zeile{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600}
+
+.meldung{margin:0;padding:10px 12px;border-radius:var(--radius-md);background:var(--physik-soft);color:var(--physik-ink);font-weight:600;min-height:68px}
+.meldung.ok{background:var(--ok-soft);color:var(--ok)}
+.meldung.warn{background:var(--mathe-soft);color:var(--mathe)}
+.klein{margin:0;font-size:15px;color:var(--fg-3)}
+
+.hud{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line-1);font-size:15px;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.hud b{font-size:26px;color:var(--fg-1)}
+.legende{display:flex;flex-wrap:wrap;gap:4px 14px;padding:8px 14px;border-top:1px solid var(--line-1);font-size:14px;color:var(--fg-3)}
+.legende i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+
+.probier{margin:18px 0 0}
+.probier h2,.dahinter summary{font-size:15px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3);margin:0 0 6px}
+.probier ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.probier li{background:var(--surface-page);border:1px solid var(--line-1);border-left:3px solid var(--physik);border-radius:var(--radius-md);padding:8px 12px}
+details.dahinter{margin-top:16px;background:var(--surface-page);border:1px solid var(--line-2);border-radius:var(--radius-lg)}
+details.dahinter summary{cursor:pointer;padding:12px 14px;margin:0;min-height:44px;color:var(--physik-ink)}
+details.dahinter .in{padding:0 16px 12px;max-width:75ch}
+details.dahinter p{margin:0 0 8px}
+details.lehrkraft{margin-top:12px;border:1px solid var(--line-2);border-radius:var(--radius-lg);background:var(--surface-soft)}
+details.lehrkraft summary{cursor:pointer;padding:12px 14px;font-weight:600;color:var(--fg-2);min-height:44px}
+details.lehrkraft .in{padding:0 16px 12px}
+details.lehrkraft dl{margin:0}
+details.lehrkraft dt{font-weight:700;margin-top:8px}
+details.lehrkraft dd{margin:0;max-width:95ch}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../plakat.css">
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <a class="backlink noprint" href="../../../katalog.html?stufe=10&amp;fach=physik">← Alle Simulationen</a>
+    <p class="kicker">Forschung · Ausprobieren</p>
+    <h1>Kernfusion</h1>
+    <p class="daten">ÜBER 100 MIO. °C NÖTIG · ²H + ³H → ⁴He + n</p>
+    <p class="frage">Wie heiß muss es sein, damit die Kerne regelmäßig verschmelzen?</p>
+  </header>
+
+  <div class="stage">
+    <section class="card scene" aria-label="Plasma im Magnetkäfig">
+      <div class="hud" aria-hidden="true"><span><b id="hudRate">0,0</b> Fusionen/s</span><span id="hudT">Plasma: 20 Mio. °C</span></div>
+      <canvas id="cv" role="img" aria-label="Kasten mit schnell fliegenden Deuterium- und Tritiumkernen. Verschmelzen zwei Kerne, blitzt es auf."></canvas>
+      <div class="legende" aria-hidden="true">
+        <span><i style="background:var(--physik)"></i>Deuterium</span>
+        <span><i style="background:var(--hl-ink)"></i>Tritium</span>
+        <span><i style="background:var(--ok)"></i>Helium</span>
+        <span><i style="background:var(--fg-3)"></i>Neutron</span>
+      </div>
+    </section>
+
+    <aside class="card panel" aria-label="Regler">
+      <div>
+        <div class="rg-kopf"><label for="temp">Heizung auf</label><output id="tempOut" for="temp"></output></div>
+        <input type="range" id="temp" min="5" max="300" step="5" value="20">
+        <div class="marken" aria-hidden="true"><span class="links" style="--f:.0339">Sonne innen</span><span style="--f:.4915">Reaktor ITER</span></div>
+      </div>
+      <div class="zeile"><span id="magLabel">Magnetkäfig</span>
+        <div class="seg" role="group" aria-labelledby="magLabel"><button id="magOn" aria-pressed="true">An</button><button id="magOff" aria-pressed="false">Aus</button></div>
+      </div>
+      <p class="meldung" id="msg" role="status"></p>
+      <p class="klein">Fusionen insgesamt: <b id="total">0</b></p>
+    </aside>
+  </div>
+
+  <section class="probier">
+    <h2>Probier mal</h2>
+    <ul>
+      <li>Dreh die Temperatur langsam hoch. Ab wann blitzt es regelmäßig?</li>
+      <li>Schalte den Magnetkäfig aus. Was passiert mit dem Plasma?</li>
+      <li>Im Sonnenkern sind es nur 15 Mio. °C. Warum klappt es dort trotzdem?</li>
+    </ul>
+  </section>
+
+  <details class="dahinter">
+    <summary>Was steckt dahinter?</summary>
+    <div class="in">
+      <p>Atomkerne sind positiv geladen und stoßen sich ab (Coulomb-Barriere); nur sehr schnelle Paare kommen sich so nah, dass die Kernkraft sie verschmelzen lässt – Deuterium und Tritium werden zu Helium und einem energiereichen Neutron. Heißer heißt schneller: Erst bei rund 100 bis 150 Mio. °C klappt das oft genug, und auch nur dank des Tunneleffekts der Quantenphysik – ohne ihn bräuchte man Milliarden Grad. Berührt das Plasma die Wand, kühlt es sofort ab; ein Magnetfeld lenkt die geladenen Kerne zurück, nur die ungeladenen Neutronen fliegen hindurch und heizen die Wand – daraus soll Strom werden. Die Sonne schafft es schon mit 15 Mio. °C, weil in ihr unvorstellbar viele Kerne dicht gepackt sind und sie Milliarden Jahre Zeit hat.</p>
+      <p>Das Modell ist nur qualitativ: Seine Barriere ist so niedrig eingestellt, dass sie den Tunneleffekt grob enthält, und die Elektronen des Plasmas fehlen.</p>
+    </div>
+  </details>
+
+  <details class="lehrkraft"><summary>Für Lehrkräfte</summary><div class="in"><dl>
+    <dt>Zweck</dt><dd>QR-Code-Ziel des Wissensplakats „Kernfusion“: Schüler:innen erleben, dass nur die schnellsten Kernpaare die Abstoßung überwinden und warum der Magnetkäfig nötig ist. Ohne Arbeitsauftrag, auch für den Einstieg in Kernphysik (Klasse 10, Q-Phase) nutzbar.</dd>
+    <dt>Modell</dt><dd>2D-Gas aus 30 Deuterium- und 30 Tritiumkernen, Geschwindigkeiten nach Maxwell-Boltzmann, Heizung als Thermostat (Zeitkonstante 0,7 s; ohne Käfig 6 s, weil die Heizleistung gegen die Wandkühlung nicht ankommt). Die angezeigte Plasmatemperatur folgt aus der mittleren Bewegungsenergie; bei hoher Fusionsrate liegt sie etwas unter dem Regler, weil die schnellsten Kerne verbraucht werden. Abstoßung ∝ 1/r², auf größere Abstände abgeschirmt (Elektronen). Fusion, wenn sich ein D-T-Paar auf den Fusionsabstand nähert; die Barrierenhöhe ist so gewählt, dass die Rate um 100–150 Mio. °C deutlich einsetzt (effektiv inkl. Tunneleffekt, nicht quantitativ). Gemessen im Modell: 60 Mio. °C ≈ 0,1 Fusionen/s, 100 Mio. °C ≈ 0,5/s, 150 Mio. °C ≈ 2/s, 300 Mio. °C ≈ 7/s; ohne Käfig bei 150 Mio. °C ≈ 0,4/s (Plasma kühlt auf rund 60 Mio. °C). Magnetkäfig: Randschicht mit Magnetfeld senkrecht zur Bildebene, die Kerne laufen auf Kreisbögen zurück (Lorentzkraft). Ohne Käfig verlieren Kerne an der Wand fast ihre ganze Energie. Neutron und Helium teilen sich die Energie 4 : 1 (Impulserhaltung); verbrauchter Brennstoff wird nachgefüllt.</dd>
+    <dt>Hinweise</dt><dd>Gesprächsimpulse: Warum genügt nicht ein einziger schneller Kern? Was bedeutet „Temperatur“ für die Teilchen? Warum entweichen die Neutronen? Es werden keine Daten gespeichert oder übertragen.</dd>
+  </dl></div></details>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C={page:css('--surface-page'),wall:css('--fg-3'),D:css('--physik'),T:css('--hl-ink'),he:css('--ok'),n:css('--fg-3'),
+  warn:css('--warn'),warnSoft:css('--warn-soft'),hit:css('--mathe'),field:css('--physik-soft'),fieldLine:css('--physik-line')};
+const fmt=(x,d=0)=>x.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}).replace(/\./g,' '); // Tausender mit schmalem Leerzeichen
+
+// ---------- Modell (Modelleinheiten: Länge u, Zeit s) ----------
+const L=360,B=10,WL=26;          // Kastenmaß, Wanddicke, Breite der Magnetschicht
+const RF=10,RC=60;               // Fusionsabstand, Abschirmlänge
+const MASS=[2,3],RAD=[6.5,7.5];  // D, T
+const CT=108;                    // kT je Mio. °C
+let EB,K;                        // effektive Barriere (inkl. Tunneleffekt grob), U(RF)=EB
+function barriere(f){EB=f*CT*150;K=EB*RF*RC*RC/((RC-RF)*(RC-RF));}
+barriere(3);
+const OM=90;                     // Kreisfrequenz im Magnetfeld ω = OM/m
+const NP=30,TAU=.7,TAU_AUS=6,DT=1/600; // Heizung: Zeitkonstante; ohne Käfig kommt sie gegen die Wandkühlung nicht an
+let P=[],prod=[],fl=[],Tset=20,Tmeas=20,magnet=true,simT=0,fus=[],total=0;
+
+function gauss(){let u=0;while(!u)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random());}
+function thermal(p,T){const s=Math.sqrt(CT*Math.max(T,.5)/MASS[p.t]);p.vx=s*gauss();p.vy=s*gauss();}
+function place(p){
+  for(let k=0;k<60;k++){p.x=WL+14+Math.random()*(L-2*WL-28);p.y=WL+14+Math.random()*(L-2*WL-28);
+    if(P.every(q=>q===p||(q.x-p.x)**2+(q.y-p.y)**2>32*32))return;}
+}
+function init(){P=[];for(let i=0;i<2*NP;i++){const p={t:i%2};place(p);thermal(p,Tset);P.push(p);}}
+
+function step(dt){
+  const n=P.length,rc2=RC*RC,fuse=[];
+  for(const p of P){p.ax=0;p.ay=0;}
+  for(let i=0;i<n;i++){const a=P[i];if(a.dead)continue;
+    for(let j=i+1;j<n;j++){const b=P[j];if(b.dead)continue;
+      const dx=b.x-a.x,dy=b.y-a.y,r2=dx*dx+dy*dy;if(r2>=rc2)continue;
+      const r=Math.sqrt(r2)||1e-6;
+      if(r<RF){
+        if(a.t!==b.t){a.dead=b.dead=true;fuse.push([a,b]);break;}
+        const nx=dx/r,ny=dy/r,vn=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny; // gleiche Kerne: elastischer Stoß
+        if(vn<0){a.vx+=vn*nx;a.vy+=vn*ny;b.vx-=vn*nx;b.vy-=vn*ny;}
+        continue;
+      }
+      const f=K*(1/r2-1/rc2)/r;
+      a.ax-=f*dx/MASS[a.t];a.ay-=f*dy/MASS[a.t];b.ax+=f*dx/MASS[b.t];b.ay+=f*dy/MASS[b.t];
+    }}
+  for(const p of P){if(p.dead)continue;
+    p.vx+=p.ax*dt;p.vy+=p.ay*dt;
+    if(magnet&&(p.x<WL||p.x>L-WL||p.y<WL||p.y>L-WL)){
+      const th=OM/MASS[p.t]*dt,c=Math.cos(th),s=Math.sin(th),vx=p.vx*c-p.vy*s;p.vy=p.vx*s+p.vy*c;p.vx=vx;}
+    p.x+=p.vx*dt;p.y+=p.vy*dt;wall(p);
+  }
+  if(fuse.length){for(const [a,b] of fuse)fusion(a,b);P=P.filter(p=>!p.dead);
+    for(const [a,b] of fuse)for(const t of [a.t,b.t]){const q={t};place(q);thermal(q,Tset);P.push(q);}}
+  for(const q of prod){q.x+=q.vx*dt;q.y+=q.vy*dt;
+    if(q.k==='he'){if(q.x<0||q.x>L)q.vx*=-1;if(q.y<0||q.y>L)q.vy*=-1;}
+    else if(!q.out&&(q.x<0||q.x>L||q.y<0||q.y>L)){q.out=true;fl.push({k:'heat',x:Math.max(0,Math.min(L,q.x)),y:Math.max(0,Math.min(L,q.y)),age:0});}}
+  simT+=dt;
+}
+function wall(p){
+  const r=RAD[p.t];let hit=false;
+  if(p.x<r){p.x=r;p.vx=Math.abs(p.vx);hit=true;}else if(p.x>L-r){p.x=L-r;p.vx=-Math.abs(p.vx);hit=true;}
+  if(p.y<r){p.y=r;p.vy=Math.abs(p.vy);hit=true;}else if(p.y>L-r){p.y=L-r;p.vy=-Math.abs(p.vy);hit=true;}
+  if(hit&&!magnet){p.vx*=.1;p.vy*=.1;  // Wand kühlt: Kern verliert 99 % seiner Energie
+    const wx=p.x<L/2?(p.x<20?0:null):(p.x>L-20?L:null),wy=p.y<L/2?(p.y<20?0:null):(p.y>L-20?L:null);
+    fl.push({k:'wall',x:wx??p.x,y:wy??p.y,age:0});}
+}
+function fusion(a,b){
+  const ma=MASS[a.t],mb=MASS[b.t],M=ma+mb;
+  const cx=(a.x*ma+b.x*mb)/M,cy=(a.y*ma+b.y*mb)/M,vx=(a.vx*ma+b.vx*mb)/M,vy=(a.vy*ma+b.vy*mb)/M;
+  const w=Math.random()*2*Math.PI,ux=Math.cos(w),uy=Math.sin(w);
+  // He (Masse 4) und n (Masse 1): gleicher Impuls, also n viermal so schnell (3,5 MeV : 14,1 MeV)
+  prod.push({k:'he',x:cx,y:cy,vx:vx+170*ux,vy:vy+170*uy,age:0});
+  prod.push({k:'n',x:cx,y:cy,vx:vx-680*ux,vy:vy-680*uy,age:0});
+  fl.push({k:'fus',x:cx,y:cy,age:0});fus.push(simT);total++;
+}
+
+// ---------- Zeichnen ----------
+const cv=$('cv'),ctx=cv.getContext('2d');let scale=1,dpr=1;
+function resize(){const w=cv.clientWidth;dpr=window.devicePixelRatio||1;cv.width=Math.round(w*dpr);cv.height=Math.round(w*dpr);scale=w/(L+2*B);}
+window.addEventListener('resize',resize);
+function draw(){
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.setTransform(scale*dpr,0,0,scale*dpr,B*scale*dpr,B*scale*dpr);
+  ctx.fillStyle=C.wall;ctx.fillRect(-B,-B,L+2*B,L+2*B);
+  ctx.fillStyle=C.page;ctx.fillRect(0,0,L,L);
+  // Leuchten des Plasmas wächst mit der Temperatur
+  ctx.globalAlpha=Math.min(.85,Tmeas/220);ctx.fillStyle=C.warnSoft;ctx.fillRect(WL,WL,L-2*WL,L-2*WL);ctx.globalAlpha=1;
+  if(magnet){
+    ctx.fillStyle=C.field;
+    ctx.fillRect(0,0,L,WL);ctx.fillRect(0,L-WL,L,WL);ctx.fillRect(0,WL,WL,L-2*WL);ctx.fillRect(L-WL,WL,WL,L-2*WL);
+    ctx.strokeStyle=C.fieldLine;ctx.fillStyle=C.fieldLine;ctx.lineWidth=1.4;
+    for(let s=WL/2;s<L;s+=40)for(const [x,y] of [[s,WL/2],[s,L-WL/2],[WL/2,s],[L-WL/2,s]]){
+      if((x===WL/2||x===L-WL/2)&&(y===WL/2||y===L-WL/2)&&s!==WL/2)continue;
+      ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.stroke();ctx.beginPath();ctx.arc(x,y,1.4,0,7);ctx.fill();}
+  }
+  for(const f of fl){
+    if(f.k==='fus'){const q=f.age/.8;ctx.globalAlpha=Math.max(0,1-q);
+      ctx.fillStyle=C.warnSoft;ctx.beginPath();ctx.arc(f.x,f.y,14+40*q,0,7);ctx.fill();
+      ctx.strokeStyle=C.warn;ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(f.x,f.y,10+56*q,0,7);ctx.stroke();
+      // Strahlen
+      ctx.lineWidth=2.5;ctx.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4,r0=8+16*q,r1=20+44*q;
+        ctx.moveTo(f.x+r0*Math.cos(a),f.y+r0*Math.sin(a));ctx.lineTo(f.x+r1*Math.cos(a),f.y+r1*Math.sin(a));}ctx.stroke();}
+    else{const q=f.age/(f.k==='wall'?.5:.7);ctx.globalAlpha=Math.max(0,1-q);ctx.fillStyle=f.k==='wall'?C.hit:C.warn;
+      ctx.beginPath();ctx.arc(f.x,f.y,f.k==='wall'?9:7,0,7);ctx.fill();}
+  }
+  ctx.globalAlpha=1;
+  for(const p of P){const col=p.t?C.T:C.D;
+    ctx.strokeStyle=col;ctx.globalAlpha=.35;ctx.lineWidth=2*RAD[p.t]*.7;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(p.x-p.vx*.07,p.y-p.vy*.07);ctx.lineTo(p.x,p.y);ctx.stroke();
+    ctx.globalAlpha=1;ctx.fillStyle=col;ctx.beginPath();ctx.arc(p.x,p.y,RAD[p.t],0,7);ctx.fill();}
+  for(const q of prod){
+    if(q.k==='he'){ctx.globalAlpha=Math.max(0,1-q.age/1.4);ctx.fillStyle=C.he;ctx.beginPath();ctx.arc(q.x,q.y,8.5,0,7);ctx.fill();}
+    else{ctx.globalAlpha=1;ctx.fillStyle=C.n;ctx.beginPath();ctx.arc(q.x,q.y,4.5,0,7);ctx.fill();
+      ctx.strokeStyle=C.n;ctx.globalAlpha=.35;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(q.x-q.vx*.04,q.y-q.vy*.04);ctx.lineTo(q.x,q.y);ctx.stroke();}
+  }
+  ctx.globalAlpha=1;
+}
+
+// ---------- Anzeige ----------
+function rate(){const w=Math.min(4,simT-tChange);while(fus.length&&fus[0]<simT-4)fus.shift();return w>.5?fus.filter(t=>t>=tChange).length/w:0;}
+let tChange=0,lastUi=0;
+function ui(){
+  const r=rate();
+  $('hudRate').textContent=fmt(r,1);$('hudT').textContent='Plasma: '+fmt(Math.round(Tmeas))+' Mio. °C';
+  $('total').textContent=fmt(total);
+  const m=$('msg');let cls='',txt;
+  if(!magnet&&Tset>=40){cls='warn';txt='Ohne Magnetkäfig prallen die Kerne auf die Wand: Das Plasma kühlt ab und die Wand nimmt Schaden.';}
+  else if(simT-tChange<2.5)txt='Warte kurz und beobachte …';
+  else if(r<.1)txt=Tset<60?'Zu kalt: Die Kerne stoßen sich ab, bevor sie sich nahe genug kommen.':'Fast nichts: Selbst die schnellsten Kerne werden noch abgebremst.';
+  else if(r<1)txt='Ab und zu schafft es ein besonders schnelles Paar.';
+  else{cls='ok';txt='Es klappt regelmäßig! Etwa so heiß soll es im Reaktor ITER werden.';}
+  m.className='meldung'+(cls?' '+cls:'');m.textContent=txt;
+}
+function setSlider(){const s=$('temp');Tset=+s.value;s.style.setProperty('--p',(100*(s.value-s.min)/(s.max-s.min))+'%');
+  $('tempOut').textContent=fmt(Tset)+' Mio. °C';tChange=simT;}
+$('temp').addEventListener('input',setSlider);
+function setMag(on){magnet=on;$('magOn').setAttribute('aria-pressed',on);$('magOff').setAttribute('aria-pressed',!on);tChange=simT;ui();}
+$('magOn').onclick=()=>setMag(true);$('magOff').onclick=()=>setMag(false);
+
+let last=null;
+function frame(now){
+  if(last!==null){
+    const dtf=Math.max(1e-4,Math.min(1/30,(now-last)/1000)),n=Math.ceil(dtf/DT);
+    for(let i=0;i<n;i++)step(dtf/n);
+    // Heizung (Thermostat) und gemessene Temperatur: mittlere Bewegungsenergie = k·T (2D)
+    let ke=0;for(const p of P)ke+=.5*MASS[p.t]*(p.vx*p.vx+p.vy*p.vy);
+    const Tm=ke/P.length/CT,lam=Math.sqrt(Math.max(.6,Math.min(1.6,1+dtf/(magnet?TAU:TAU_AUS)*(Tset/Math.max(Tm,.05)-1))));
+    for(const p of P){p.vx*=lam;p.vy*=lam;}
+    Tmeas+=(Tm-Tmeas)*Math.min(1,dtf/.5);
+    for(const f of fl)f.age+=dtf;fl=fl.filter(f=>f.age<(f.k==='fus'?.8:.7));
+    for(const q of prod)q.age+=dtf;prod=prod.filter(q=>q.k==='he'?q.age<1.4:q.x>-B-20&&q.x<L+B+20&&q.y>-B-20&&q.y<L+B+20);
+    if(now-lastUi>400){ui();lastUi=now;}
+  }
+  last=now;draw();requestAnimationFrame(frame);
+}
+document.addEventListener('visibilitychange',()=>last=null);
+setSlider();Tmeas=Tset;init();resize();ui();requestAnimationFrame(frame);
+</script>
+<script src="../../../assets/qr-teilen.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="de" class="plakat kursraum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Windenergieanlage · Wind und Leistung</title>
+<style>
+/* Tokens aus dem LMG-Designsystem (Werte wie in assets/lmg.css, hier eigenständig) */
+:root{
+  --surface-page:#ffffff; --surface-soft:#f6f6f4; --surface-sunken:#ecece8; --surface-ink:#1a1c1f;
+  --fg-1:#17181a; --fg-2:#3d4147; --fg-3:#646a72; --fg-4:#9097a0; --fg-5:#c2c7cd;
+  --line-1:#e4e5e3; --line-2:#cfd1cf; --line-3:#a8acaa;
+  --mathe:#B61E33; --mathe-soft:#f5e1e3;
+  --physik:#2C5282; --physik-soft:#e8eef5; --physik-line:#b9c8da; --physik-ink:#1d3a5c;
+  --ok:#3f6e3a; --ok-soft:#e7eee5; --warn:#8a6a1e; --warn-soft:#f3ecd9;
+  --hl-soft:#ede5f2; --hl-ink:#6b4a8a; --hl-line:#d6c5e0;
+  --radius-sm:4px; --radius-md:6px; --radius-lg:10px; --radius-pill:999px;
+  --shadow-1:0 1px 2px rgba(20,22,25,.04),0 1px 1px rgba(20,22,25,.03);
+  --shadow-2:0 2px 6px rgba(20,22,25,.05),0 1px 2px rgba(20,22,25,.04);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--surface-soft);color:var(--fg-1);
+  font-family:"Source Sans 3",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--physik);outline-offset:3px;border-radius:var(--radius-sm)}
+[hidden]{display:none!important}
+
+.brandline{height:4px;background:linear-gradient(90deg,var(--mathe) 0 50%,var(--physik) 50% 100%)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px 40px}
+@media (min-width:700px){.wrap{padding:0 32px 48px}}
+header.top{padding:14px 0 2px}
+.backlink{display:inline-block;margin:0 0 8px;font-size:.92rem;color:var(--fg-3);text-decoration:none}
+.backlink:hover{color:var(--fg-1);text-decoration:underline}
+.kicker{margin:0;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--physik)}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.15;margin:2px 0 0;letter-spacing:-.01em}
+.frage{margin:6px 0 0;font-size:clamp(18px,4.6vw,21px);line-height:1.35;font-weight:600;color:var(--physik-ink);max-width:42ch}
+
+.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:14px;align-items:start}
+@media (min-width:900px){.stage{grid-template-columns:minmax(0,1fr) 360px}}
+.card{background:var(--surface-page);border:1px solid var(--line-2);border-radius:var(--radius-lg);box-shadow:var(--shadow-1);overflow:hidden}
+.scene svg{display:block;width:100%;height:auto;max-height:70vh}
+.scene svg text{font-family:inherit}
+.hud{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line-1);font-size:15px;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.hud b{font-size:26px;color:var(--fg-1)}
+.panel{padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px}
+
+.rg-kopf{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600}
+.rg-kopf output{font-variant-numeric:tabular-nums;font-size:21px;font-weight:700;color:var(--physik-ink);white-space:nowrap}
+.rg-info{margin:-6px 0 0;font-size:14px;color:var(--fg-3)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;touch-action:pan-y;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--physik) var(--p),var(--line-2) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;background:var(--physik);border:4px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);margin-top:-12px}
+input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:var(--line-2)}
+input[type=range]::-moz-range-progress{height:10px;border-radius:5px;background:var(--physik)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--physik);border:4px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+
+.leistung{border-top:1px solid var(--line-1);padding-top:10px}
+.leistung .zahl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.leistung .zahl b{font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--fg-1)}
+.leistung .zahl span{font-weight:600;color:var(--fg-2)}
+.balken{position:relative;height:14px;margin:8px 0 4px;background:var(--surface-sunken);border-radius:var(--radius-pill);overflow:hidden}
+.balken i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ok);border-radius:var(--radius-pill);transition:width .25s}
+.balken.voll i{background:var(--warn)}
+.haushalte{margin:2px 0 0;font-size:17px;color:var(--fg-2)}
+.haushalte b{font-variant-numeric:tabular-nums}
+.klein{margin:0;font-size:14px;color:var(--fg-3)}
+
+.vergleich{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--physik);background:var(--physik);color:#fff;border-radius:var(--radius-md);padding:8px 16px;min-height:44px;cursor:pointer;font-weight:600}
+.btn:hover{background:var(--physik-ink);border-color:var(--physik-ink)}
+#vergleichText{flex:1;min-width:12ch;font-size:15px;color:var(--fg-2);font-variant-numeric:tabular-nums}
+#vergleichText b{color:var(--fg-1);font-size:18px}
+
+.meldung{margin:0;padding:10px 12px;border-radius:var(--radius-md);background:var(--physik-soft);color:var(--physik-ink);font-weight:600;min-height:48px}
+.meldung.ok{background:var(--ok-soft);color:var(--ok)}
+.meldung.warn{background:var(--mathe-soft);color:var(--mathe)}
+.meldung.gelb{background:var(--warn-soft);color:var(--warn)}
+
+.probier{margin:18px 0 0}
+.probier h2,.dahinter summary{font-size:15px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3);margin:0 0 6px}
+.probier ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.probier li{background:var(--surface-page);border:1px solid var(--line-1);border-left:3px solid var(--physik);border-radius:var(--radius-md);padding:8px 12px}
+details.dahinter{margin-top:16px;background:var(--surface-page);border:1px solid var(--line-2);border-radius:var(--radius-lg)}
+details.dahinter summary{cursor:pointer;padding:12px 14px;margin:0;min-height:44px;color:var(--physik-ink)}
+details.dahinter .in{padding:0 16px 12px;max-width:75ch}
+details.dahinter p{margin:0 0 8px}
+details.lehrkraft{margin-top:12px;border:1px solid var(--line-2);border-radius:var(--radius-lg);background:var(--surface-soft)}
+details.lehrkraft summary{cursor:pointer;padding:12px 14px;font-weight:600;color:var(--fg-2);min-height:44px}
+details.lehrkraft .in{padding:0 16px 12px}
+details.lehrkraft dl{margin:0}
+details.lehrkraft dt{font-weight:700;margin-top:8px}
+details.lehrkraft dd{margin:0;max-width:95ch}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../plakat.css">
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <a class="backlink noprint" href="../../../katalog.html?stufe=9&amp;fach=physik">← Alle Simulationen</a>
+    <p class="kicker">Ingenieurtechnik · Ausprobieren</p>
+    <h1>Wind&shy;energie&shy;anlage</h1>
+    <p class="daten">P ~ v³ · ROTORDURCHMESSER ÜBER 200 M</p>
+    <p class="frage">Verdopple die Windgeschwindigkeit – was passiert mit der Leistung?</p>
+  </header>
+
+  <div class="stage">
+    <section class="card scene" aria-label="Windenergieanlage">
+      <div class="hud" aria-hidden="true"><span>Leistung <b id="hudP">0 W</b></span><span id="hudHH"></span></div>
+      <svg id="svg" viewBox="0 0 400 330" role="img" aria-label="Windenergieanlage von vorn, maßstäblich mit Höhenskala in Metern. Der Rotor dreht sich je nach Wind.">
+        <defs>
+          <path id="blatt" d="M-.055 0C-.085 -.3 -.06 -.72 -.012 -1H.012C.035 -.72 .05 -.3 .055 0Z" vector-effect="non-scaling-stroke"/>
+          <g id="wolke"><ellipse cx="0" cy="0" rx="22" ry="8"/><ellipse cx="-9" cy="-6" rx="10" ry="8"/><ellipse cx="7" cy="-8" rx="11" ry="9"/></g>
+        </defs>
+        <rect width="400" height="330" fill="var(--physik-soft)"/>
+        <g id="wolken" fill="var(--surface-page)"></g>
+        <rect y="310" width="400" height="20" fill="var(--ok-soft)"/>
+        <path d="M0 310H400" stroke="var(--ok)" stroke-width="1.5"/>
+        <!-- Höhenskala -->
+        <g id="skala" font-size="11" fill="var(--fg-3)"></g>
+        <!-- Haus (10 m) und Bäume (ca. 20 m) zum Vergleich -->
+        <g fill="var(--fg-3)"><path d="M340 310V302L346 297L352 302V310Z"/><rect x="342.5" y="305" width="2" height="2" fill="var(--physik-soft)"/></g>
+        <g fill="var(--ok)"><ellipse cx="363" cy="298" rx="5" ry="9"/><rect x="362" y="304" width="2" height="6"/><ellipse cx="374" cy="301" rx="4" ry="7"/><rect x="373" y="306" width="2" height="4"/></g>
+        <text x="346" y="292" font-size="10" text-anchor="middle" fill="var(--fg-3)">Haus</text>
+        <circle id="flaeche" fill="none" stroke="var(--physik)" stroke-width="1.5" stroke-dasharray="5 5" opacity=".7"/>
+        <text id="flaecheText" font-size="12" font-weight="600" fill="var(--physik)" text-anchor="middle">Rotorfläche A</text>
+        <path id="turm" fill="var(--surface-page)" stroke="var(--line-3)" stroke-width="1"/>
+        <rect id="gondel" rx="2" fill="var(--surface-page)" stroke="var(--line-3)" stroke-width="1"/>
+        <g id="rotor"><g id="blaetter" fill="var(--surface-page)" stroke="var(--fg-4)" stroke-width="1"></g><circle id="nabe" fill="var(--surface-page)" stroke="var(--fg-3)" stroke-width="1.2"/></g>
+        <text id="hoeheText" font-size="12" fill="var(--fg-2)" font-weight="600"></text>
+      </svg>
+    </section>
+
+    <aside class="card panel" aria-label="Regler und Leistung">
+      <div>
+        <div class="rg-kopf"><label for="wind">Windgeschwindigkeit</label><output id="windOut" for="wind"></output></div>
+        <input type="range" id="wind" min="0" max="25" step="0.5" value="5">
+        <p class="rg-info" id="bft"></p>
+      </div>
+      <div>
+        <div class="rg-kopf"><label for="durch">Rotordurchmesser</label><output id="durchOut" for="durch"></output></div>
+        <input type="range" id="durch" min="20" max="240" step="5" value="150">
+        <p class="rg-info" id="flInfo"></p>
+      </div>
+      <div class="leistung" aria-live="polite">
+        <div class="zahl"><span>Elektrische Leistung</span><b id="pOut">0 W</b></div>
+        <div class="balken" id="balken"><i id="pBar"></i></div>
+        <p class="klein" id="nennInfo"></p>
+        <p class="haushalte">Reicht gerade für <b id="hh">0</b> Haushalte</p>
+      </div>
+      <div class="vergleich">
+        <button class="btn" id="merken">Merken</button>
+        <span id="vergleichText">Tippe „Merken“, dann verdopple den Wind.</span>
+      </div>
+      <p class="meldung" id="msg" role="status"></p>
+    </aside>
+  </div>
+
+  <section class="probier">
+    <h2>Probier mal</h2>
+    <ul>
+      <li>Stell 5 m/s ein, tippe „Merken“ und schiebe dann auf 10 m/s.</li>
+      <li>Verdopple den Rotordurchmesser. Wie ändert sich die Leistung?</li>
+      <li>Was macht die Anlage bei Sturm?</li>
+    </ul>
+  </section>
+
+  <details class="dahinter">
+    <summary>Was steckt dahinter?</summary>
+    <div class="in">
+      <p>Der Wind bringt durch die Rotorfläche A die Leistung ½ · ρ · A · v³ (ρ = 1,225 kg/m³, Dichte der Luft). Weil v dreimal vorkommt, bringt doppelter Wind 2 · 2 · 2 = 8-fache Leistung; doppelter Durchmesser vervierfacht die Fläche und damit die Leistung. Ganz abbremsen kann der Rotor den Wind nicht, sonst käme keine Luft nach: Höchstens 59 % sind nutzbar (Betz-Grenze), gute Anlagen schaffen etwa 45 % (c<sub>P</sub> ≈ 0,45). Mehr als seine Nennleistung schafft der Generator nicht, und ab 25 m/s schaltet die Anlage zum Schutz ab.</p>
+      <p>Vereinfacht: c<sub>P</sub> immer 0,45, Anlauf ab 3 m/s, Nennleistung 350 W je m² Rotorfläche. Haushalte: Annahme 3 500 kWh im Jahr, also im Mittel 400 W – weil der Wind nicht immer weht, liefert eine Anlage übers Jahr aber nur etwa ein Viertel bis ein Drittel ihrer Nennleistung.</p>
+    </div>
+  </details>
+
+  <details class="lehrkraft"><summary>Für Lehrkräfte</summary><div class="in"><dl>
+    <dt>Zweck</dt><dd>QR-Code-Ziel des Wissensplakats „Windenergieanlage“: die v³-Abhängigkeit erleben (Merken-Knopf zeigt die Faktoren), Einfluss der Rotorfläche, Nennleistung und Sturmabschaltung. Passt zu Energie und Leistung (Klasse 9/10) und zur Energiewende.</dd>
+    <dt>Modell</dt><dd>P = ½ · ρ · A · v³ · c<sub>P</sub> mit ρ = 1,225 kg/m³ und c<sub>P</sub> = 0,45 zwischen 3 m/s und Nennwind; Nennleistung 350 W/m² · A (Nennwind damit für alle Durchmesser ≈ 10,8 m/s); ab 25 m/s Abschaltung. Beispiel D = 150 m, v = 10 m/s: A = 17 671 m², Windleistung 10,8 MW, elektrisch 4,87 MW (Nennleistung 6,2 MW) ≈ 12 000 Haushalte. Wirkungsgrade von Getriebe und Generator sind in c<sub>P</sub> enthalten. Rotordrehzahl mit Schnelllaufzahl 7,5 (Blattspitze bis ≈ 81 m/s), oberhalb des Nennwinds konstant. Szene maßstäblich in Metern, Nabenhöhe = Rotorradius + 35 m.</dd>
+    <dt>Hinweise</dt><dd>Gesprächsimpulse: Warum stehen Anlagen auf See und auf hohen Türmen (mehr und gleichmäßigerer Wind)? Warum lohnen sich große Rotoren? Warum nicht 100 % der Windleistung? Es werden keine Daten gespeichert oder übertragen.</dd>
+  </dl></div></details>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const fmt=(x,d=0)=>x.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}).replace(/\./g,' '); // Tausender mit schmalem Leerzeichen
+const RHO=1.225,CP=.45,P_SPEZ=350,V_AN=3,V_AUS=25,LAMBDA=7.5,HH=400;   // HH: mittlere Leistung je Haushalt in W
+const GROUND=310,CX=215;
+const BFT=[[.2,'Windstille'],[1.5,'leiser Zug'],[3.3,'leichte Brise'],[5.4,'schwache Brise'],[7.9,'mäßige Brise'],[10.7,'frische Brise'],[13.8,'starker Wind'],[17.1,'steifer Wind'],[20.7,'stürmischer Wind'],[24.4,'Sturm'],[28.4,'schwerer Sturm']];
+
+function leistung(v,D){
+  const A=Math.PI*D*D/4,Pw=.5*RHO*A*v**3,Pn=P_SPEZ*A;
+  let P=0,zustand='normal';
+  if(v>=V_AUS)zustand='sturm';else if(v<V_AN)zustand='still';
+  else{P=CP*Pw;if(P>=Pn){P=Pn;zustand='nenn';}}
+  return {A,Pw,Pn,P,zustand};
+}
+function fmtP(w){
+  if(w<=0)return '0 W';
+  if(w<1e3)return fmt(w)+' W';
+  if(w<1e6)return fmt(w/1e3,w<1e4?1:0)+' kW';
+  return fmt(w/1e6,w<1e7?2:1)+' MW';
+}
+function rund3(x){if(x<100)return Math.round(x);const k=10**(Math.floor(Math.log10(x))-2);return Math.round(x/k)*k;}
+function rund2(x){if(x<10)return Math.round(x);const k=10**(Math.floor(Math.log10(x))-1);return Math.round(x/k)*k;}
+
+// Szene
+let v=5,D=150,winkel=0,n=0,last=null,gemerkt=null,pitch=1;
+const svgNS='http://www.w3.org/2000/svg';
+$('blaetter').innerHTML=[0,120,240].map(a=>`<g transform="rotate(${a})"><use href="#blatt" class="blatt"/></g>`).join('');
+const wolken=[[60,55,1],[250,35,.8],[330,85,1.1]].map(([x,y,s])=>{const u=document.createElementNS(svgNS,'use');u.setAttribute('href','#wolke');$('wolken').appendChild(u);return {x,y,s,u};});
+$('skala').innerHTML=[0,50,100,150,200,250].map(h=>`<path d="M14 ${GROUND-h}H22" stroke="var(--fg-3)"/><text x="26" y="${GROUND-h+(h?4:14)}">${h} m</text>`).join('')+`<path d="M18 ${GROUND}V${GROUND-250}" stroke="var(--fg-4)"/>`;
+
+function zeichneAnlage(){
+  const R=D/2,hub=R+35,hy=GROUND-hub;
+  const wb=2.2+D*.018,wt=1.2+D*.009;
+  $('turm').setAttribute('d',`M${CX-wb} ${GROUND}L${CX-wt} ${hy}H${CX+wt}L${CX+wb} ${GROUND}Z`);
+  const g=$('gondel'),gw=Math.max(4,D*.05),gh=Math.max(3,D*.035);
+  g.setAttribute('x',CX-gw/2);g.setAttribute('y',hy-gh/2);g.setAttribute('width',gw);g.setAttribute('height',gh);
+  $('nabe').setAttribute('r',Math.max(2,R*.05));
+  $('flaeche').setAttribute('cx',CX);$('flaeche').setAttribute('cy',hy);$('flaeche').setAttribute('r',R);
+  const ft=$('flaecheText');ft.setAttribute('x',CX);ft.setAttribute('y',Math.max(12,hy-R-6));
+  const ht=$('hoeheText');ht.setAttribute('x',CX+Math.max(R,30)+6);ht.setAttribute('y',hy+4);ht.textContent='Nabe '+fmt(hub)+' m';
+  ht.setAttribute('text-anchor',CX+R+70>400?'end':'start');if(CX+R+70>400)ht.setAttribute('x',CX-Math.max(R,30)-6);
+}
+function zeichneRotor(){
+  const R=D/2,hy=GROUND-(R+35);
+  $('rotor').setAttribute('transform',`translate(${CX} ${hy}) rotate(${winkel})`);
+  for(const b of document.querySelectorAll('.blatt'))b.setAttribute('transform',`scale(${R*pitch} ${R})`);
+}
+
+function update(){
+  const r=leistung(v,D);
+  $('windOut').textContent=fmt(v,1)+' m/s';
+  const b=BFT.findIndex(([g])=>v<=g);
+  $('bft').textContent=fmt(v*3.6)+' km/h · Windstärke '+b+' ('+BFT[b][1]+')';
+  $('durchOut').textContent=fmt(D)+' m';
+  const fb=r.A/7140;
+  // Fußballfeld 105 m × 68 m = 7 140 m²
+  const fbText=fb>=.95?fmt(fb,1)+(Math.round(fb*10)===10?' Fußballfeld':' Fußballfelder'):'1/'+Math.round(1/fb)+' Fußballfeld';
+  $('flInfo').textContent='Rotorfläche A = '+fmt(rund3(r.A))+' m² ≈ '+fbText;
+  $('pOut').textContent=fmtP(r.P);
+  $('pBar').style.width=Math.min(100,100*r.P/r.Pn)+'%';
+  $('balken').classList.toggle('voll',r.zustand==='nenn');
+  $('nennInfo').textContent='Höchstleistung des Generators (Nennleistung): '+fmtP(r.Pn);
+  $('hh').textContent=fmt(rund2(r.P/HH));
+  $('hudP').textContent=fmtP(r.P);$('hudHH').textContent='≈ '+fmt(rund2(r.P/HH))+' Haushalte';
+  for(const s of ['wind','durch']){const e=$(s);e.style.setProperty('--p',(100*(e.value-e.min)/(e.max-e.min))+'%');}
+  zeichneAnlage();
+
+  // Vergleich mit gemerktem Zustand
+  if(gemerkt){
+    const fv=v/gemerkt.v,fD=D/gemerkt.D,fP=gemerkt.P>0?r.P/gemerkt.P:null;
+    const teile=[];
+    if(Math.abs(fv-1)>.001)teile.push('Wind ×'+fmt(fv,1));
+    if(Math.abs(fD-1)>.001)teile.push('Durchmesser ×'+fmt(fD,1));
+    $('vergleichText').innerHTML='Gemerkt: '+fmt(gemerkt.v,1)+' m/s, '+fmt(gemerkt.D)+' m<br>'+
+      (teile.length?teile.join(' · ')+' → ':'')+'Leistung <b>'+(fP===null||r.P===0?'–':'×'+fmt(fP,fP<10?1:0))+'</b>';
+  }
+
+  // Meldung
+  const m=$('msg');let cls='',txt;
+  const fv=gemerkt?v/gemerkt.v:0,fP=gemerkt&&gemerkt.P>0?r.P/gemerkt.P:0;
+  if(r.zustand==='sturm'){cls='warn';txt='Sturm! Ab 25 m/s schaltet die Anlage zum Schutz ab: Die Blätter werden quer gestellt, der Rotor steht.';}
+  else if(v===0)txt='Windstille – der Rotor steht.';
+  else if(r.zustand==='still')txt='Zu wenig Wind: Erst ab etwa 3 m/s lohnt sich das Anlaufen.';
+  else if(r.zustand==='nenn'){cls='gelb';txt='Nennleistung erreicht: Mehr schafft der Generator nicht. Die Blätter werden etwas aus dem Wind gedreht.'+
+    (gemerkt&&Math.abs(fv-2)<.05&&gemerkt.D===D?' Ohne diese Grenze wäre es das 8-Fache.':'');}
+  else if(gemerkt&&Math.abs(fv-2)<.05&&gemerkt.D===D&&gemerkt.zustand==='normal'){cls='ok';txt='Doppelter Wind → '+fmt(fP,1)+'-fache Leistung! Denn 2 · 2 · 2 = 8.';}
+  else if(gemerkt&&gemerkt.v===v&&Math.abs(D/gemerkt.D-2)<.05&&gemerkt.zustand==='normal'){cls='ok';txt='Doppelter Durchmesser → vierfache Fläche → vierfache Leistung.';}
+  else txt='Der Wind bringt '+fmtP(r.Pw)+' Leistung durch die Rotorfläche – der Rotor nutzt davon 45 %.';
+  m.className='meldung'+(cls?' '+cls:'');m.textContent=txt;
+}
+$('wind').addEventListener('input',e=>{v=+e.target.value;update();});
+$('durch').addEventListener('input',e=>{D=+e.target.value;update();});
+$('merken').onclick=()=>{const r=leistung(v,D);gemerkt={v,D,P:r.P,zustand:r.zustand};
+  if(v===0||r.P===0)$('vergleichText').textContent='Gemerkt – aber ohne Leistung lässt sich nichts vervielfachen. Nimm mehr Wind.';
+  else update();};
+
+function frame(now){
+  if(last!==null){
+    const dt=Math.max(0,Math.min(.1,(now-last)/1000)),r=leistung(v,D);
+    // Drehzahl: Schnelllaufzahl 7,5 bis zum Nennwind, dann konstant; unter 3 m/s trudelt der Rotor, bei Sturm steht er
+    const vn=Math.cbrt(P_SPEZ/(.5*RHO*CP));
+    const nZiel=r.zustand==='sturm'?0:LAMBDA*Math.min(v,vn)/(Math.PI*D)*(r.zustand==='still'?.3:1);
+    n+=(nZiel-n)*Math.min(1,dt/1.5);
+    const pZiel=r.zustand==='sturm'?.3:1;pitch+=(pZiel-pitch)*Math.min(1,dt/1);
+    winkel=(winkel+360*n*dt)%360;
+    for(const w of wolken){w.x+=v*1.2*dt;if(w.x>430)w.x=-30;w.u.setAttribute('transform',`translate(${w.x} ${w.y}) scale(${w.s})`);}
+    zeichneRotor();
+  }
+  last=now;requestAnimationFrame(frame);
+}
+document.addEventListener('visibilitychange',()=>last=null);
+for(const w of wolken)w.u.setAttribute('transform',`translate(${w.x} ${w.y}) scale(${w.s})`);
+update();zeichneRotor();requestAnimationFrame(frame);
+</script>
+<script src="../../../assets/qr-teilen.js" defer></script>
+</body>
+</html>

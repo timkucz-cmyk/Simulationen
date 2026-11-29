@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="de" class="plakat flur">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Licht aus der Lücke · Wie eine LED leuchtet</title>
+<style>
+/* Tokens aus dem LMG-Designsystem (Werte wie in assets/lmg.css, hier eigenständig).
+   Ausnahme: Spektralfarben des Lichts (Photon, LED, Farbskala) werden im Skript aus λ berechnet. */
+:root{
+  --surface-page:#ffffff; --surface-soft:#f6f6f4; --surface-sunken:#ecece8; --surface-ink:#1a1c1f;
+  --fg-1:#17181a; --fg-2:#3d4147; --fg-3:#646a72; --fg-4:#9097a0; --fg-5:#c2c7cd;
+  --line-1:#e4e5e3; --line-2:#cfd1cf; --line-3:#a8acaa;
+  --mathe:#B61E33; --mathe-soft:#f5e1e3; --mathe-ink:#6f0f1c;
+  --physik:#2C5282; --physik-soft:#e8eef5; --physik-line:#b9c8da; --physik-ink:#1d3a5c;
+  --ok:#3f6e3a; --ok-soft:#e7eee5; --warn:#8a6a1e; --warn-soft:#f3ecd9;
+  --hl-soft:#ede5f2; --hl-ink:#6b4a8a; --hl-line:#d6c5e0;
+  --radius-sm:4px; --radius-md:6px; --radius-lg:10px; --radius-pill:999px;
+  --shadow-1:0 1px 2px rgba(20,22,25,.04),0 1px 1px rgba(20,22,25,.03);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--surface-soft);color:var(--fg-1);
+  font-family:"Source Sans 3",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--physik);outline-offset:3px;border-radius:var(--radius-sm)}
+[hidden]{display:none!important}
+
+.brandline{height:4px;background:linear-gradient(90deg,var(--mathe) 0 50%,var(--physik) 50% 100%)}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 40px}
+@media (min-width:700px){.wrap{padding:0 32px 48px}}
+header.top{padding:12px 0 2px}
+.backlink{display:inline-flex;align-items:center;min-height:44px;font-size:.92rem;color:var(--fg-3);text-decoration:none}
+.backlink:hover{color:var(--fg-1);text-decoration:underline}
+.kicker{margin:2px 0 2px;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--physik)}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.12;margin:0;letter-spacing:-.01em}
+.frage{margin:8px 0 14px;font-size:clamp(19px,4.8vw,23px);line-height:1.3;font-weight:600;color:var(--physik-ink);text-wrap:pretty}
+
+.karte{background:var(--surface-page);border:1px solid var(--line-2);border-radius:var(--radius-lg);box-shadow:var(--shadow-1);overflow:hidden;margin:0 0 14px}
+.karte svg{display:block;width:100%;height:auto;-webkit-user-select:none;user-select:none}
+.karte svg text{font-family:inherit}
+.griff{cursor:ns-resize;touch-action:none}
+
+.regler{padding:8px 16px 2px;border-top:1px solid var(--line-1)}
+.regler .kopf{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.regler label{font-weight:600;color:var(--fg-2)}
+.regler output{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--physik-ink);white-space:nowrap}
+/* Schieberegler mit Farbskala als Spur (Farbe = Licht bei dieser Bandlücke) */
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:var(--radius-pill);background:var(--spek);border:1px solid var(--line-2)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-10px;border-radius:50%;background:var(--surface-page);border:4px solid var(--fg-1);box-shadow:0 1px 4px rgba(20,22,25,.35)}
+input[type=range]::-moz-range-track{height:14px;border-radius:var(--radius-pill);background:var(--spek);border:1px solid var(--line-2)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--surface-page);border:4px solid var(--fg-1);box-shadow:0 1px 4px rgba(20,22,25,.35)}
+.bereiche{position:relative;height:20px;margin:0 0 4px;font-size:13px;font-weight:600;color:var(--fg-3)}
+.bereiche span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+
+.marken{display:flex;flex-wrap:wrap;gap:8px;padding:6px 16px 14px}
+.marke{min-height:44px;padding:6px 14px;border:1px solid var(--line-2);border-radius:var(--radius-pill);background:var(--surface-page);font-weight:600;color:var(--fg-2);cursor:pointer}
+.marke small{font-weight:400;color:var(--fg-3);margin-left:4px}
+.marke:hover{border-color:var(--physik);color:var(--physik-ink)}
+.marke[aria-pressed="true"]{background:var(--physik);border-color:var(--physik);color:#fff}
+.marke[aria-pressed="true"] small{color:var(--physik-soft)}
+
+.werte{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line-1);border-top:1px solid var(--line-1)}
+.wert{background:var(--surface-page);padding:8px 12px 10px;min-width:0}
+.wert .k{display:block;font-size:13px;font-weight:600;color:var(--fg-3)}
+.wert .v{display:block;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.schalter{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 16px;border-top:1px solid var(--line-1)}
+.btn{border:1px solid var(--physik);background:var(--surface-page);color:var(--physik);border-radius:var(--radius-md);padding:8px 16px;min-height:44px;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:hover{background:var(--physik-soft)}
+.btn[aria-pressed="true"]{background:var(--physik);color:#fff}
+.schalter small{color:var(--fg-3);font-size:14px}
+
+.meldung{margin:0;padding:12px 16px;border-top:1px solid var(--line-1);font-weight:600;color:var(--fg-2);min-height:50px}
+.meldung.ok{background:var(--ok-soft);color:var(--ok)}
+.meldung.warn{background:var(--warn-soft);color:var(--warn)}
+
+.probier{margin:18px 0 14px;padding:12px 16px;border-left:3px solid var(--physik);background:var(--surface-page);border-radius:0 var(--radius-md) var(--radius-md) 0}
+.probier h2{margin:0 0 2px;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--physik)}
+.probier ul{margin:0;padding-left:20px}
+.probier li{margin:4px 0}
+
+details.dahinter,details.lehrkraft{margin-top:12px;border:1px solid var(--line-2);border-radius:var(--radius-lg);background:var(--surface-page)}
+details.lehrkraft{background:var(--surface-soft)}
+details summary{cursor:pointer;padding:12px 16px;font-weight:600;color:var(--fg-2)}
+details .in{padding:0 16px 14px}
+details .in p{margin:0 0 8px;max-width:70ch}
+details.lehrkraft dl{margin:0}
+details.lehrkraft dt{font-weight:700;margin-top:8px}
+details.lehrkraft dd{margin:0;max-width:95ch}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../plakat.css">
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <a class="backlink noprint" href="../../../katalog.html?stufe=10&amp;fach=physik">← Alle Simulationen</a>
+    <p class="kicker">Alltagstechnik · Ausprobieren</p>
+    <h1>Licht aus der Lücke</h1>
+    <p class="daten">NOBELPREIS PHYSIK 2014 FÜR DIE BLAUE LED</p>
+    <p class="frage">Schaffst du es, eine LED zu bauen, die blau leuchtet?</p>
+  </header>
+
+  <section class="karte" aria-label="Bandlücke und LED">
+    <svg id="bild" viewBox="0 0 400 270" role="img" aria-labelledby="bildText">
+      <title id="bildText">Links fällt ein Elektron über die Bandlücke in ein Loch, dabei entsteht ein Lichtteilchen. Rechts leuchtet die LED in der zugehörigen Farbe. Die Oberkante der Lücke kannst du nach oben und unten ziehen.</title>
+      <defs>
+        <radialGradient id="schein"><stop id="s0" offset="0"/><stop id="s1" offset=".45"/><stop offset="1" stop-opacity="0"/></radialGradient>
+        <marker id="spitze" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="var(--fg-2)"/></marker>
+      </defs>
+      <rect width="400" height="270" fill="var(--surface-page)"/>
+      <rect id="lb" x="10" width="252" height="44" fill="var(--physik-soft)" stroke="var(--physik-line)"/>
+      <rect id="vb" x="10" width="252" height="44" fill="var(--physik-soft)" stroke="var(--physik-line)"/>
+      <text id="lbText" x="18" style="font-size:14px;font-weight:600;fill:var(--physik-ink)">Leitungsband</text>
+      <text id="vbText" x="18" style="font-size:14px;font-weight:600;fill:var(--physik-ink)">Valenzband</text>
+      <path id="lueckePfeil" stroke="var(--fg-2)" stroke-width="1.8" marker-start="url(#spitze)" marker-end="url(#spitze)"/>
+      <text id="lueckeText" x="38" style="font-size:16px;font-weight:700;fill:var(--fg-1)"></text>
+      <path id="fallBahn" stroke="var(--fg-4)" stroke-width="1.5" stroke-dasharray="3 4"/>
+      <g id="teilchen"></g>
+      <path id="photon" fill="none" stroke-width="3" stroke-linecap="round"/>
+      <rect x="270" width="130" height="270" fill="var(--surface-ink)"/>
+      <clipPath id="feld"><rect x="270" width="130" height="270"/></clipPath>
+      <circle cx="335" cy="112" r="78" fill="url(#schein)" id="glow" clip-path="url(#feld)"/>
+      <path id="ledKoerper" d="M312 150V104a23 23 0 0 1 46 0V150Z" stroke="var(--fg-3)" stroke-width="1.5"/>
+      <rect x="306" y="150" width="58" height="8" rx="2" fill="var(--fg-3)"/>
+      <path d="M322 158V196M348 158V186" stroke="var(--fg-4)" stroke-width="3"/>
+      <text id="farbName" x="335" y="226" text-anchor="middle" style="font-size:17px;font-weight:700;fill:var(--surface-page)"></text>
+      <text id="farbZusatz" x="335" y="246" text-anchor="middle" style="font-size:13px;fill:var(--fg-5)"></text>
+      <rect id="griff" class="griff" x="10" width="252" height="48" fill="transparent" pointer-events="all"/>
+    </svg>
+    <div class="regler">
+      <div class="kopf"><label for="energie">Bandlücke E</label><output id="energieWert" for="energie"></output></div>
+      <input type="range" id="energie" min="1.2" max="3.5" step="0.01" value="1.97">
+      <div class="bereiche" id="bereiche" aria-hidden="true"></div>
+    </div>
+    <div class="marken" role="group" aria-label="Materialien">
+      <button class="marke" data-e="1.42">GaAs <small>1,42 eV</small></button>
+      <button class="marke" data-e="1.97">AlGaInP <small>1,97 eV</small></button>
+      <button class="marke" data-e="2.26">GaP <small>2,26 eV</small></button>
+      <button class="marke" data-e="2.70">InGaN <small>2,70 eV</small></button>
+      <button class="marke" data-e="3.40">GaN <small>3,40 eV</small></button>
+    </div>
+    <div class="werte">
+      <div class="wert"><span class="k">Wellenlänge λ</span><span class="v" id="wLambda"></span></div>
+      <div class="wert"><span class="k">Licht</span><span class="v" id="wFarbe"></span></div>
+      <div class="wert"><span class="k">Photon-Energie</span><span class="v" id="wEnergie"></span></div>
+    </div>
+    <div class="schalter">
+      <button class="btn" id="leucht" aria-pressed="false">+ Leuchtstoff-Schicht</button>
+      <small>wie in weißen LED-Lampen</small>
+    </div>
+    <p class="meldung" id="meldung" role="status"></p>
+  </section>
+
+  <aside class="probier">
+    <h2>Probier mal</h2>
+    <ul>
+      <li>Tipp auf die Materialien: Welches leuchtet blau?</li>
+      <li>Mach die Lücke ganz klein: Warum siehst du nichts mehr? (Tipp: Die Handykamera sieht das Licht einer Fernbedienung.)</li>
+      <li>Leg bei Blau den Leuchtstoff drauf – und dann bei Rot.</li>
+    </ul>
+  </aside>
+
+  <details class="dahinter"><summary>Was steckt dahinter?</summary><div class="in">
+    <p>In einer LED fallen Elektronen aus dem Leitungsband über eine Lücke in freie Plätze (Löcher) im Valenzband. Die frei werdende Energie E nimmt ein Lichtteilchen (Photon) mit; seine Wellenlänge ist λ = h · c / E, kurz: λ in nm ≈ 1240 / (E in eV). Das Material legt also die Farbe fest.</p>
+    <p>Blaue LEDs aus Galliumnitrid (GaN, InGaN) galten lange als unmöglich – dafür gab es 2014 den Nobelpreis für Physik. Weißes LED-Licht entsteht meist aus einer blauen LED und einem gelben Leuchtstoff: Er wandelt einen Teil des blauen Lichts in energieärmeres gelbes um, zusammen wirkt es weiß.</p>
+    <p>Vereinfacht: Echte LEDs leuchten in einem schmalen Wellenlängenbereich statt bei genau einer Wellenlänge. Die Werte gelten bei Raumtemperatur; bei InGaN und AlGaInP hängen sie von der Mischung ab, GaP leuchtet nur mit Zusätzen hell.</p>
+  </div></details>
+
+  <details class="lehrkraft"><summary>Für Lehrkräfte</summary><div class="in"><dl>
+    <dt>Zweck</dt><dd>Plakat-Simulation für den Flur (QR-Code): Zusammenhang Bandlücke – Photonenenergie – Farbe erleben. Ab Klasse 5 als „Material bestimmt die Farbe“, in der Oberstufe mit E = h · f und dem Bändermodell.</dd>
+    <dt>Modell</dt><dd>λ = hc/E mit hc = 1239,84 eV · nm. Sichtbar: 380–750 nm (1,65–3,26 eV). Marken: GaAs 1,42 eV → 873 nm (IR), AlGaInP 1,97 eV → 629 nm (rot), GaP 2,26 eV → 549 nm (grün), InGaN 2,70 eV → 459 nm (blau), GaN 3,40 eV → 365 nm (UV). Die Bildschirmfarbe ist eine Näherung der Spektralfarbe. Leuchtstoff: wandelt nur Licht unter ca. 490 nm um (Energie kann nur abgegeben, nicht dazugewonnen werden).</dd>
+    <dt>Hinweise</dt><dd>Die Oberkante der Lücke lässt sich im Bild auch direkt ziehen. Es werden keine Daten gespeichert oder übertragen.</dd>
+  </dl></div></details>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const fmt=(x,d=0)=>x.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}).replace(/\./g,' ');
+const HC=1239.84, EMIN=1.2, EMAX=3.5, K=40, MITTE=140, BX=150;   // eV·nm, px pro eV, Mitte der Lücke, x des Sprungs
+let E=1.97, leuchtstoff=false;
+
+// Spektralfarbe zu λ (Näherung nach Dan Bruton), Ergebnis [r,g,b] in 0…1 und Sichtbarkeit
+function spektral(l){
+  let r=0,g=0,b=0;
+  if(l>=380&&l<440){r=(440-l)/60;b=1;}
+  else if(l>=440&&l<490){g=(l-440)/50;b=1;}
+  else if(l>=490&&l<510){g=1;b=(510-l)/20;}
+  else if(l>=510&&l<580){r=(l-510)/70;g=1;}
+  else if(l>=580&&l<645){r=1;g=(645-l)/65;}
+  else if(l>=645&&l<=750){r=1;}
+  const f=l<380||l>750?0:l<420?.3+.7*(l-380)/40:l>700?.3+.7*(750-l)/50:1;
+  return {rgb:[r,g,b].map(c=>Math.pow(c*f,.8)),f};
+}
+const css=c=>`rgb(${c.map(v=>Math.round(255*Math.min(1,v))).join(',')})`;
+function farbname(l){
+  if(l<380)return 'Ultraviolett';if(l>750)return 'Infrarot';
+  if(l<450)return 'violett';if(l<485)return 'blau';if(l<500)return 'türkis';
+  if(l<565)return 'grün';if(l<590)return 'gelb';if(l<625)return 'orange';return 'rot';
+}
+
+// Farbskala als Spur des Reglers (linear in E wie der Regler)
+(function(){
+  const r=$('energie'),stops=[];
+  for(let i=0;i<=46;i++){const e=EMIN+(EMAX-EMIN)*i/46,s=spektral(HC/e);
+    stops.push((s.f?css(s.rgb):'var(--surface-sunken)')+` calc(16px + (100% - 32px) * ${(i/46).toFixed(4)})`);}
+  r.style.setProperty('--spek',`linear-gradient(90deg,${stops.join(',')})`);
+  // Positionen wie die Mitte des 32 px breiten Reglerknopfs
+  const pos=e=>`calc(16px + (100% - 32px) * ${((e-EMIN)/(EMAX-EMIN)).toFixed(4)})`;
+  $('bereiche').innerHTML=`<span style="left:${pos(1.42)}">Infrarot</span><span style="left:${pos(2.45)}">sichtbar</span><span style="left:${pos(3.39)}">UV</span>`;
+})();
+
+function zeichneStatisch(){
+  const lam=HC/E,s=spektral(lam),gap=E*K,yC=MITTE-gap/2,yV=MITTE+gap/2;
+  $('lb').setAttribute('y',yC-44);$('vb').setAttribute('y',yV);
+  $('lbText').setAttribute('y',yC-26);$('vbText').setAttribute('y',yV+38);
+  $('lueckePfeil').setAttribute('d',`M28 ${yC+5}V${yV-5}`);
+  $('lueckeText').setAttribute('y',MITTE+6);$('lueckeText').textContent='E = '+fmt(E,2)+' eV';
+  $('fallBahn').setAttribute('d',`M${BX} ${yC-14}V${yV+14}`);
+  $('griff').setAttribute('y',yC-24);
+  // LED
+  const blauGenug=lam<=490, weiss=leuchtstoff&&blauGenug;
+  const sichtbar=s.f>0;
+  let farbe=sichtbar?css(s.rgb):null;
+  if(weiss)farbe='rgb(255,255,255)';
+  $('s0').setAttribute('stop-color',farbe||'#000');$('s0').setAttribute('stop-opacity',farbe?(weiss?.95:.35+.6*s.f):0);
+  $('s1').setAttribute('stop-color',farbe||'#000');$('s1').setAttribute('stop-opacity',farbe?(weiss?.45:.3*s.f):0);
+  $('ledKoerper').setAttribute('fill',farbe||'var(--fg-2)');$('ledKoerper').setAttribute('fill-opacity',farbe?.92:1);
+  const name=farbname(lam);
+  $('farbName').textContent=weiss?'weiß':sichtbar?name:'unsichtbar';
+  $('farbZusatz').textContent=weiss?(lam<380?'UV + Leuchtstoff':'blau + gelb'):sichtbar?fmt(lam)+' nm':name;
+  // Anzeigen
+  const r=$('energie');r.value=E;
+  $('energieWert').textContent=fmt(E,2)+' eV';
+  $('wLambda').textContent=fmt(lam)+' nm';
+  $('wFarbe').textContent=lam<380?'UV':name;
+  $('wEnergie').textContent=fmt(E,2)+' eV';
+  for(const m of document.querySelectorAll('.marke'))m.setAttribute('aria-pressed',Math.abs(+m.dataset.e-E)<0.005);
+  $('leucht').setAttribute('aria-pressed',leuchtstoff);
+  const m=$('meldung');
+  if(leuchtstoff&&!blauGenug){m.className='meldung warn';m.textContent='Der Leuchtstoff bleibt dunkel: Er kann Energie nur abgeben – dafür braucht er energiereiches blaues oder UV-Licht.';}
+  else if(weiss){m.className='meldung ok';m.textContent='Weiß! So funktionieren die meisten LED-Lampen: blaue LED plus gelber Leuchtstoff.';}
+  else if(name==='blau'){m.className='meldung ok';m.textContent='Blau! Genau so eine LED aus InGaN brachte 2014 den Nobelpreis für Physik.';}
+  else if(lam>750){m.className='meldung';m.textContent='Infrarot: Für deine Augen unsichtbar. Fernbedienungen funken mit solchem Licht.';}
+  else if(lam<380){m.className='meldung';m.textContent='Ultraviolett: unsichtbar und energiereich. Solche LEDs härten zum Beispiel Zahnfüllungen.';}
+  else{m.className='meldung';m.textContent='Größere Lücke → mehr Energie pro Photon → kürzere Wellenlänge.';}
+}
+
+// Animation: Elektron fällt, Photon fliegt zur LED
+const ruhig=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PERIODE=2.6;
+let t=ruhig?PERIODE*0.72:0,zuletzt=null;
+const glatt=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
+function elektron(x,y){return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="var(--physik)"/><path d="M${x-4} ${y}h8" stroke="var(--surface-page)" stroke-width="2"/>`;}
+function loch(x,y){return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="var(--surface-page)" stroke="var(--physik-ink)" stroke-width="2"/><path d="M${x-4} ${y}h8M${x} ${y-4}v8" stroke="var(--physik-ink)" stroke-width="2"/>`;}
+function zeichneBewegt(){
+  const lam=HC/E,s=spektral(lam),gap=E*K,yC=MITTE-gap/2,yV=MITTE+gap/2;
+  const u=(t%PERIODE)/PERIODE,wack=k=>Math.sin(t*2.3+k)*4;
+  let h='';
+  // ruhige Nachbarn
+  h+=elektron(205+wack(1),yC-14)+elektron(245+wack(2),yC-22);
+  h+=loch(70+wack(3),yV+14)+loch(225+wack(4),yV+22);
+  // das aktive Paar
+  const anlauf=glatt(u/0.3),ex=95+(BX-95)*anlauf,hx=250-(250-BX)*anlauf;
+  const fall=Math.min(1,Math.max(0,(u-0.3)/0.18)),ey=yC-14+(yV+14-(yC-14))*fall*fall;
+  if(u<0.48){h+=loch(u<0.3?hx:BX,yV+14);h+=elektron(u<0.3?ex:BX,ey);}
+  if(u>=0.48&&u<0.58){const a=1-(u-0.48)/0.1;h+=`<circle cx="${BX}" cy="${yV+14}" r="${12+10*(1-a)}" fill="none" stroke="var(--fg-3)" stroke-opacity="${a.toFixed(2)}" stroke-width="2"/>`;}
+  $('teilchen').innerHTML=h;
+  // Photon: Wellenpaket, Wellenlänge im Bild ∝ λ
+  const ph=$('photon');
+  if(u>=0.48){
+    const v=(u-0.48)/0.52,xm=BX+(330-BX)*v,ym=MITTE+(112-MITTE)*v,lp=lam/11,len=76;
+    let d='';for(let i=0;i<=40;i++){const q=-len/2+len*i/40,env=Math.exp(-((q/(len/3))**2));
+      d+=(i?'L':'M')+(xm+q).toFixed(1)+' '+(ym-9*env*Math.sin(2*Math.PI*q/lp)).toFixed(1);}
+    ph.setAttribute('d',d);
+    ph.setAttribute('stroke',s.f?css(s.rgb):'var(--fg-4)');
+    ph.setAttribute('stroke-dasharray',s.f?'':'4 3');
+    ph.setAttribute('opacity',v>0.92?((1-v)/0.08).toFixed(2):1);
+  }else ph.setAttribute('d','');
+}
+function lauf(jetzt){
+  if(zuletzt!==null&&!ruhig){t+=Math.min(.1,(jetzt-zuletzt)/1000);zeichneBewegt();}
+  zuletzt=jetzt;requestAnimationFrame(lauf);
+}
+document.addEventListener('visibilitychange',()=>zuletzt=null);
+
+function setzeE(e){E=Math.round(Math.max(EMIN,Math.min(EMAX,e))*100)/100;zeichneStatisch();zeichneBewegt();}
+$('energie').addEventListener('input',e=>setzeE(+e.target.value));
+for(const m of document.querySelectorAll('.marke'))m.addEventListener('click',()=>setzeE(+m.dataset.e));
+$('leucht').onclick=()=>{leuchtstoff=!leuchtstoff;zeichneStatisch();};
+
+// Oberkante der Lücke ziehen: Abstand zur Mitte = E · K / 2
+const svg=$('bild'),griff=$('griff');
+const punktY=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse()).y;};
+const ziehen=e=>setzeE(2*(MITTE-punktY(e))/K);
+griff.addEventListener('pointerdown',e=>{e.preventDefault();griff.setPointerCapture(e.pointerId);});
+griff.addEventListener('pointermove',e=>{if(griff.hasPointerCapture(e.pointerId))ziehen(e);});
+griff.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+
+zeichneStatisch();zeichneBewegt();requestAnimationFrame(lauf);
+</script>
+<script src="../../../assets/qr-teilen.js" defer></script>
+</body>
+</html>

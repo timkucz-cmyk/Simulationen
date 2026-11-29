@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="de" class="plakat flur">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Licht um die Kurve · Totalreflexion</title>
+<style>
+/* Tokens aus dem LMG-Designsystem (Werte wie in assets/lmg.css, hier eigenständig).
+   Einzige Ausnahme: die Farbe des Laserlichts (Spektralfarbe 635 nm) im Skript. */
+:root{
+  --surface-page:#ffffff; --surface-soft:#f6f6f4; --surface-sunken:#ecece8; --surface-ink:#1a1c1f;
+  --fg-1:#17181a; --fg-2:#3d4147; --fg-3:#646a72; --fg-4:#9097a0; --fg-5:#c2c7cd;
+  --line-1:#e4e5e3; --line-2:#cfd1cf; --line-3:#a8acaa;
+  --mathe:#B61E33; --mathe-soft:#f5e1e3; --mathe-ink:#6f0f1c;
+  --physik:#2C5282; --physik-soft:#e8eef5; --physik-line:#b9c8da; --physik-ink:#1d3a5c;
+  --ok:#3f6e3a; --ok-soft:#e7eee5; --warn:#8a6a1e; --warn-soft:#f3ecd9;
+  --hl-soft:#ede5f2; --hl-ink:#6b4a8a; --hl-line:#d6c5e0;
+  --radius-sm:4px; --radius-md:6px; --radius-lg:10px; --radius-pill:999px;
+  --shadow-1:0 1px 2px rgba(20,22,25,.04),0 1px 1px rgba(20,22,25,.03);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--surface-soft);color:var(--fg-1);
+  font-family:"Source Sans 3",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--physik);outline-offset:3px;border-radius:var(--radius-sm)}
+[hidden]{display:none!important}
+
+.brandline{height:4px;background:linear-gradient(90deg,var(--mathe) 0 50%,var(--physik) 50% 100%)}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 40px}
+@media (min-width:700px){.wrap{padding:0 32px 48px}}
+header.top{padding:12px 0 2px}
+.backlink{display:inline-flex;align-items:center;min-height:44px;font-size:.92rem;color:var(--fg-3);text-decoration:none}
+.backlink:hover{color:var(--fg-1);text-decoration:underline}
+.kicker{margin:2px 0 2px;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--physik)}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.12;margin:0;letter-spacing:-.01em}
+.frage{margin:8px 0 14px;font-size:clamp(19px,4.8vw,23px);line-height:1.3;font-weight:600;color:var(--physik-ink);text-wrap:pretty}
+
+.karte{background:var(--surface-page);border:1px solid var(--line-2);border-radius:var(--radius-lg);box-shadow:var(--shadow-1);overflow:hidden;margin:0 0 14px}
+.karte svg{display:block;width:100%;height:auto;-webkit-user-select:none;user-select:none}
+.karte svg text{font-family:inherit}
+.griff{cursor:grab;touch-action:none}
+.griff:active{cursor:grabbing}
+.karte h2{margin:0;padding:12px 16px 10px;font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-3);border-bottom:1px solid var(--line-1)}
+
+.regler{padding:8px 16px 2px;border-top:1px solid var(--line-1)}
+.regler .kopf{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.regler label{font-weight:600;color:var(--fg-2)}
+.regler output{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--physik-ink);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:var(--radius-pill);background:linear-gradient(90deg,var(--physik) 0 var(--p,50%),var(--line-2) var(--p,50%) 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-12px;border-radius:50%;background:var(--physik);border:3px solid var(--surface-page);box-shadow:0 1px 4px rgba(20,22,25,.35)}
+input[type=range]::-moz-range-track{height:8px;border-radius:var(--radius-pill);background:var(--line-2)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:var(--radius-pill);background:var(--physik)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--physik);border:3px solid var(--surface-page);box-shadow:0 1px 4px rgba(20,22,25,.35)}
+
+.seg{display:flex;margin:10px 16px 4px;border:1px solid var(--line-2);border-radius:var(--radius-pill);padding:3px;background:var(--surface-soft)}
+.seg button{flex:1;border:0;background:transparent;border-radius:var(--radius-pill);padding:6px 10px;min-height:44px;cursor:pointer;color:var(--fg-2);font-weight:600;line-height:1.15}
+.seg button small{display:block;font-weight:400;font-size:13px}
+.seg button[aria-pressed="true"]{background:var(--physik);color:#fff}
+
+.werte{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line-1);border-top:1px solid var(--line-1)}
+@media (max-width:560px){.werte{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.wert{background:var(--surface-page);padding:8px 12px 10px;min-width:0}
+.wert .k{display:block;font-size:13px;font-weight:600;color:var(--fg-3)}
+.wert .v{display:block;font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.meldung{margin:0;padding:12px 16px;border-top:1px solid var(--line-1);font-weight:600;color:var(--fg-2);min-height:50px}
+.meldung.ok{background:var(--ok-soft);color:var(--ok)}
+.meldung.warn{background:var(--warn-soft);color:var(--warn)}
+
+.probier{margin:18px 0 14px;padding:12px 16px;border-left:3px solid var(--physik);background:var(--surface-page);border-radius:0 var(--radius-md) var(--radius-md) 0}
+.probier h2{margin:0 0 2px;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--physik)}
+.probier ul{margin:0;padding-left:20px}
+.probier li{margin:4px 0}
+
+details.dahinter,details.lehrkraft{margin-top:12px;border:1px solid var(--line-2);border-radius:var(--radius-lg);background:var(--surface-page)}
+details.lehrkraft{background:var(--surface-soft)}
+details summary{cursor:pointer;padding:12px 16px;font-weight:600;color:var(--fg-2)}
+details .in{padding:0 16px 14px}
+details .in p{margin:0 0 8px;max-width:70ch}
+details.lehrkraft dl{margin:0}
+details.lehrkraft dt{font-weight:700;margin-top:8px}
+details.lehrkraft dd{margin:0;max-width:95ch}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../plakat.css">
+</head>
+<body>
+<main class="wrap zwei">
+  <header class="top">
+    <a class="backlink noprint" href="../../../katalog.html?stufe=9&amp;fach=physik">← Alle Simulationen</a>
+    <p class="kicker">Alltagstechnik · Ausprobieren</p>
+    <h1>Licht um die Kurve</h1>
+    <p class="daten">TOTALREFLEXION · RUND 200 000 KM/S</p>
+    <p class="frage">Schaffst du es, das Licht im Glas einzusperren – sogar, wenn die Faser eine Kurve macht?</p>
+  </header>
+
+  <section class="karte" aria-label="Teil 1: Licht trifft auf die Grenzfläche">
+    <h2>1 · Licht trifft auf die Grenze</h2>
+    <div class="seg" role="group" aria-label="Stoffe">
+      <button id="mGlas" aria-pressed="true">Glas | Luft<small>n = 1,50 | 1,00</small></button>
+      <button id="mFaser" aria-pressed="false">Kern | Mantel<small>n = 1,48 | 1,46</small></button>
+    </div>
+    <svg id="bildA" viewBox="0 0 400 280" role="img" aria-labelledby="textA">
+      <title id="textA">Ein Laser strahlt schräg auf die Grenzfläche zweier Stoffe. Den Laser kannst du drehen.</title>
+      <rect id="oben" width="400" height="140" fill="var(--physik-soft)"/>
+      <rect id="unten" y="140" width="400" height="140" fill="var(--surface-page)"/>
+      <path d="M0 140H400" stroke="var(--physik-line)" stroke-width="2"/>
+      <text x="12" y="26" style="font-size:16px;font-weight:700;fill:var(--physik-ink)" id="nameOben">Glas</text>
+      <text x="12" y="268" style="font-size:16px;font-weight:700;fill:var(--fg-3)" id="nameUnten">Luft</text>
+      <path d="M200 20V260" stroke="var(--fg-4)" stroke-width="1.5" stroke-dasharray="5 5"/>
+      <text x="206" y="34" style="font-size:13px;fill:var(--fg-3)">Lot</text>
+      <path id="bogenA" fill="none" stroke="var(--fg-2)" stroke-width="1.5"/>
+      <path id="bogenB" fill="none" stroke="var(--fg-2)" stroke-width="1.5"/>
+      <text id="tA" style="font-size:16px;font-weight:700;fill:var(--fg-1)" text-anchor="middle">α</text>
+      <text id="tB" style="font-size:16px;font-weight:700;fill:var(--fg-1)" text-anchor="middle">β</text>
+      <path id="strahlRef" stroke-width="4" stroke-linecap="round"/>
+      <path id="strahlBre" stroke-width="4" stroke-linecap="round"/>
+      <path id="strahlEin" stroke-width="4" stroke-linecap="round"/>
+      <text id="txtRef" style="font-size:14px;font-weight:600;fill:var(--fg-2)" text-anchor="middle"></text>
+      <text id="txtBre" style="font-size:14px;font-weight:600;fill:var(--fg-2)" text-anchor="middle"></text>
+      <g id="laser"><rect x="-30" y="-10" width="40" height="20" rx="4" fill="var(--fg-1)"/><rect x="6" y="-4" width="6" height="8" fill="var(--fg-3)"/><circle cx="-18" r="3" fill="var(--surface-page)" opacity=".7"/></g>
+      <circle id="griffA" class="griff" r="30" fill="transparent" pointer-events="all"/>
+    </svg>
+    <div class="regler">
+      <div class="kopf"><label for="alpha">Einfallswinkel α</label><output id="alphaWert" for="alpha"></output></div>
+      <input type="range" id="alpha" min="0" max="89" step="1" value="25">
+    </div>
+    <div class="werte">
+      <div class="wert"><span class="k">Brechungswinkel β</span><span class="v" id="wBeta"></span></div>
+      <div class="wert"><span class="k">Reflektiert</span><span class="v" id="wRef"></span></div>
+      <div class="wert"><span class="k">Entkommt</span><span class="v" id="wRaus"></span></div>
+      <div class="wert"><span class="k">Grenzwinkel</span><span class="v" id="wGrenz">?</span></div>
+    </div>
+    <p class="meldung" id="meldungA" role="status"></p>
+  </section>
+
+  <section class="karte" aria-label="Teil 2: Gebogene Faser">
+    <h2>2 · Jetzt um die Kurve</h2>
+    <svg id="bildB" viewBox="0 0 400 300" role="img" aria-labelledby="textB">
+      <title id="textB">Ein Plexiglasstab macht eine Kehrtwende. Neun Lichtstrahlen laufen hinein. Die Kurve kannst du am Griff enger oder weiter ziehen.</title>
+      <rect width="400" height="300" fill="var(--surface-page)"/>
+      <path id="faserRand" fill="none" stroke="var(--physik-line)" stroke-width="27"/>
+      <path id="faserKern" fill="none" stroke="var(--physik-soft)" stroke-width="24"/>
+      <g id="strahlen"></g>
+      <rect id="lampe" x="2" width="26" height="30" rx="4" fill="var(--fg-1)"/>
+      <circle id="ziel" cx="16" r="15"/>
+      <text id="zielText" x="36" style="font-size:14px;font-weight:600;fill:var(--fg-2)"></text>
+      <g id="knauf"><circle r="11" fill="var(--physik)" stroke="var(--surface-page)" stroke-width="3"/><path d="M-5 0H5M-5 0l3 -3M-5 0l3 3M5 0l-3 -3M5 0l-3 3" stroke="var(--surface-page)" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>
+      <circle id="griffB" class="griff" r="28" fill="transparent" pointer-events="all"/>
+    </svg>
+    <div class="regler">
+      <div class="kopf"><label for="radius">Biegeradius (Stab 5 mm dick)</label><output id="radiusWert" for="radius"></output></div>
+      <input type="range" id="radius" min="3" max="25" step="0.5" value="18">
+    </div>
+    <p class="meldung" id="meldungB" role="status"></p>
+  </section>
+
+  <aside class="probier">
+    <h2>Probier mal</h2>
+    <ul>
+      <li>Dreh den Laser immer flacher: Ab welchem Winkel entkommt nichts mehr?</li>
+      <li>Schalte auf „Kern | Mantel“: Warum muss der Strahl dort viel flacher kommen?</li>
+      <li>Bieg den Stab so eng wie möglich, ohne dass Licht verloren geht.</li>
+    </ul>
+  </aside>
+
+  <details class="dahinter"><summary>Was steckt dahinter?</summary><div class="in">
+    <p>Geht Licht von Glas in Luft über, wird es vom Lot weg gebrochen, und ein kleiner Teil wird reflektiert. Ab dem Grenzwinkel (sin α<sub>G</sub> = n<sub>2</sub> / n<sub>1</sub>) gibt es keinen gebrochenen Strahl mehr: Das ganze Licht wird zurückgeworfen – Totalreflexion.</p>
+    <p>In einer Glasfaser umgibt ein Mantel mit etwas kleinerer Brechzahl den Kern. Das Licht läuft im Zickzack kilometerweit fast ohne Verlust – so kommt das Internet zu dir. Biegt man zu eng, trifft das Licht an der Außenkurve zu steil auf und tritt aus.</p>
+    <p>Vereinfacht: ebenes Strahlenmodell, unpolarisiertes Licht (Anteile nach den Fresnel-Formeln). Teil 2 zeigt einen Plexiglasstab (n = 1,49) in Luft. Echte Fasern (typisch Kern 1,48, Mantel 1,46) haben einen viel größeren Grenzwinkel und vertragen – gemessen an ihrer Dicke – nur sehr sanfte Kurven.</p>
+  </div></details>
+
+  <details class="lehrkraft"><summary>Für Lehrkräfte</summary><div class="in"><dl>
+    <dt>Zweck</dt><dd>Plakat-Simulation für den Flur (QR-Code): Totalreflexion erst an einer ebenen Grenzfläche entdecken, dann als Prinzip der Lichtleitung in einer gebogenen Faser erleben. Ab Klasse 7 (Brechung) sinnvoll, in der Oberstufe mit Brechungsgesetz und Fresnel-Anteilen.</dd>
+    <dt>Modell</dt><dd>Brechungsgesetz n<sub>1</sub> sin α = n<sub>2</sub> sin β; reflektierter Anteil R = (r<sub>s</sub>² + r<sub>p</sub>²)/2. Grenzwinkel Glas/Luft 41,8°, Kern/Mantel 80,6°, Plexiglas/Luft 42,2°. Teil 2: neun parallele Strahlen, 180°-Bogen, an jeder Wand Totalreflexion oder Teilreflexion nach Fresnel. Ein achsenparalleler Strahl im Abstand b von der Bogenmitte trifft die Außenwand unter sin θ = b/(R + d/2); alles Licht bleibt drin, solange (R − d/2)/(R + d/2) ≥ 1/n, also R ≥ 12,7 mm bei d = 5 mm. Die gezeigten Strahlen liegen etwas innerhalb des Randes, deshalb kommt schon ab R = 11,5 mm alles an. Laserfarbe rot (ca. 635 nm) nur zur Darstellung.</dd>
+    <dt>Hinweise</dt><dd>Gute Anschlussfrage: Warum glitzert ein Wasserglas von unten silbern? Es werden keine Daten gespeichert oder übertragen.</dd>
+  </dl></div></details>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const fmt=(x,d=0)=>x.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const LICHT='rgb(255,57,0)';                       // Spektralfarbe ca. 635 nm (roter Laser)
+const RAD=Math.PI/180;
+
+// Reflektierter Anteil (unpolarisiert) beim Übergang n1 → n2, Einfallswinkel über cos
+function fresnel(n1,n2,ca){
+  const sa=Math.sqrt(Math.max(0,1-ca*ca)),sb=n1*sa/n2;
+  if(sb>=1)return 1;
+  const cb=Math.sqrt(1-sb*sb);
+  const rs=(n1*ca-n2*cb)/(n1*ca+n2*cb),rp=(n2*ca-n1*cb)/(n2*ca+n1*cb);
+  return (rs*rs+rp*rp)/2;
+}
+function punkt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
+function ziehbar(svg,griff,fn){
+  griff.addEventListener('pointerdown',e=>{e.preventDefault();griff.setPointerCapture(e.pointerId);fn(punkt(svg,e));});
+  griff.addEventListener('pointermove',e=>{if(griff.hasPointerCapture(e.pointerId))fn(punkt(svg,e));});
+  griff.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+}
+function fuelle(r){r.style.setProperty('--p',(100*(r.value-r.min)/(r.max-r.min))+'%');}
+
+/* ───────────── Teil 1: Grenzfläche ───────────── */
+const STOFFE={glas:{n1:1.50,n2:1.00,oben:'Glas',unten:'Luft',farbe:'var(--surface-page)'},
+              faser:{n1:1.48,n2:1.46,oben:'Kern',unten:'Mantel',farbe:'var(--surface-sunken)'}};
+let stoff='glas',alpha=25;
+const gefunden={glas:false,faser:false};
+const HX=200,HY=140,L=180,LD=100;              // Treffpunkt, Strahllänge, Abstand des Lasers
+
+function zeichneA(){
+  const s=STOFFE[stoff],a=alpha*RAD,sa=Math.sin(a),ca=Math.cos(a);
+  const sb=s.n1*sa/s.n2,total=sb>=1,R=fresnel(s.n1,s.n2,ca);
+  const grenz=Math.asin(s.n2/s.n1)/RAD;
+  if(total)gefunden[stoff]=true;
+  $('unten').setAttribute('fill',s.farbe);
+  $('nameOben').textContent=`${s.oben}  n = ${fmt(s.n1,2)}`;
+  $('nameUnten').textContent=`${s.unten}  n = ${fmt(s.n2,2)}`;
+  const op=i=>(0.1+0.9*i).toFixed(3);
+  const lx=HX-sa*L,ly=HY-ca*L;
+  $('strahlEin').setAttribute('d',`M${lx} ${ly}L${HX} ${HY}`);$('strahlEin').setAttribute('stroke',LICHT);
+  const rx=HX+sa*L,ry=HY-ca*L;
+  $('strahlRef').setAttribute('d',`M${HX} ${HY}L${rx} ${ry}`);$('strahlRef').setAttribute('stroke',LICHT);$('strahlRef').setAttribute('stroke-opacity',op(R));
+  const bre=$('strahlBre');
+  if(total){bre.setAttribute('d','');}
+  else{const cb=Math.sqrt(1-sb*sb);bre.setAttribute('d',`M${HX} ${HY}L${HX+sb*L} ${HY+cb*L}`);bre.setAttribute('stroke',LICHT);bre.setAttribute('stroke-opacity',op(1-R));}
+  // Winkelbögen
+  const r=42;
+  $('bogenA').setAttribute('d',`M${HX} ${HY-r}A${r} ${r} 0 0 0 ${HX-sa*r} ${HY-ca*r}`);
+  $('tA').setAttribute('x',HX-Math.sin(a/2)*60);$('tA').setAttribute('y',HY-Math.cos(a/2)*60+6);
+  $('tA').style.display=alpha<6?'none':'';
+  if(!total){const b=Math.asin(sb),cb=Math.cos(b);
+    $('bogenB').setAttribute('d',`M${HX} ${HY+r}A${r} ${r} 0 0 0 ${HX+sb*r} ${HY+cb*r}`);
+    $('tB').setAttribute('x',HX+Math.sin(b/2)*60);$('tB').setAttribute('y',HY+Math.cos(b/2)*60+6);}
+  $('bogenB').style.display=$('tB').style.display=total||alpha<6?'none':'';
+  // Beschriftung der Anteile
+  // Beschriftung neben dem Strahl (senkrecht versetzt), nicht darauf
+  // (steile Strahlen: rechts daneben, flache Strahlen: auf der Seite weg von der Grenzfläche)
+  const fr=sa<0.5?1:-1,tr=$('txtRef');
+  tr.setAttribute('x',HX+sa*95+fr*ca*22);tr.setAttribute('y',HY-ca*95+fr*sa*22+5);
+  tr.textContent=fmt(100*R)+' %';
+  const tb=$('txtBre');
+  if(total)tb.textContent='';
+  else{const cb=Math.sqrt(1-sb*sb),fb=sb<0.5?1:-1;
+    tb.setAttribute('x',Math.min(372,HX+sb*95+fb*cb*24));tb.setAttribute('y',Math.min(262,HY+cb*95-fb*sb*24+5));tb.textContent=fmt(100*(1-R))+' %';}
+  // Laser
+  $('laser').setAttribute('transform',`translate(${HX-sa*LD} ${HY-ca*LD}) rotate(${Math.atan2(ca,sa)/RAD})`);
+  $('griffA').setAttribute('cx',HX-sa*LD);$('griffA').setAttribute('cy',HY-ca*LD);
+  // Anzeigen
+  const ra=$('alpha');ra.value=alpha;fuelle(ra);
+  $('alphaWert').textContent=fmt(alpha)+'°';
+  $('wBeta').textContent=total?'–':fmt(Math.asin(sb)/RAD)+'°';
+  $('wRef').textContent=fmt(100*R)+' %';
+  $('wRaus').textContent=fmt(100*(1-R))+' %';
+  $('wGrenz').textContent=gefunden[stoff]?fmt(grenz,1)+'°':'?';
+  const m=$('meldungA');
+  if(total){m.className='meldung ok';m.textContent=`Totalreflexion! Ab ${fmt(grenz,1)}° bleibt das ganze Licht im ${s.oben==='Glas'?'Glas':'Kern'}.`;}
+  else if(alpha>grenz-8){m.className='meldung';m.textContent='Fast! Der gebrochene Strahl kriecht schon an der Grenze entlang.';}
+  else{m.className='meldung';m.textContent='Ein Teil des Lichts entkommt. Dreh den Laser flacher!';}
+  $('mGlas').setAttribute('aria-pressed',stoff==='glas');$('mFaser').setAttribute('aria-pressed',stoff==='faser');
+}
+$('alpha').addEventListener('input',e=>{alpha=+e.target.value;zeichneA();});
+$('mGlas').onclick=()=>{stoff='glas';zeichneA();};
+$('mFaser').onclick=()=>{stoff='faser';zeichneA();};
+ziehbar($('bildA'),$('griffA'),p=>{
+  const dx=Math.abs(p.x-HX),dy=HY-p.y;
+  alpha=Math.round(Math.max(0,Math.min(89,Math.atan2(dx,Math.max(dy,0.01))/RAD)));zeichneA();
+});
+
+/* ───────────── Teil 2: gebogene Faser ───────────── */
+const N_STAB=1.49,N_LUFT=1.00,PX_MM=4.8,W=24,CX=250,CY=150,XL=30,STRAHLEN=9;
+let radiusMM=18;
+
+// Strahlverfolgung im Stab: gerade Wände (x ≤ CX) und Kreisbögen um (CX, CY) (x ≥ CX)
+function verfolge(R){
+  const ri=R-W/2,ro=R+W/2,linien=[CY+ro,CY+ri,CY-ro,CY-ri],segmente=[],lecks=[];
+  let ankunft=0;
+  for(let k=0;k<STRAHLEN;k++){
+    let px=XL,py=CY+R+(k-(STRAHLEN-1)/2)/(STRAHLEN-1)*W*0.84,dx=1,dy=0,I=1/STRAHLEN;
+    for(let schritt=0;schritt<600&&I>1e-4;schritt++){
+      let t=Infinity,nx=0,ny=0,art='';
+      if(dy!==0)for(const y of linien){const tt=(y-py)/dy;if(tt>1e-6&&tt<t){const x=px+tt*dx;if(x>=XL-1e-6&&x<=CX+1e-6){t=tt;nx=0;ny=1;art='w';}}}
+      const ox=px-CX,oy=py-CY,b=ox*dx+oy*dy,c0=ox*ox+oy*oy;
+      for(const r of [ro,ri]){const disk=b*b-(c0-r*r);if(disk<0)continue;const sq=Math.sqrt(disk);
+        for(const tt of [-b-sq,-b+sq]){if(tt>1e-6&&tt<t&&px+tt*dx>=CX-1e-6){t=tt;nx=(ox+tt*dx)/r;ny=(oy+tt*dy)/r;art='w';}}}
+      if(dx<0){const tt=(XL-px)/dx;if(tt>1e-6&&tt<t){t=tt;art='ende';}}
+      if(t===Infinity)break;
+      const qx=px+t*dx,qy=py+t*dy;
+      segmente.push([px,py,qx,qy,I*STRAHLEN]);
+      if(art==='ende'){if(qy<CY)ankunft+=I;break;}
+      if(dx*nx+dy*ny>0){nx=-nx;ny=-ny;}
+      const ci=-(dx*nx+dy*ny),Rf=fresnel(N_STAB,N_LUFT,ci);
+      if(Rf<1){                                   // Teil des Lichts tritt aus
+        const eta=N_STAB/N_LUFT,k2=1-eta*eta*(1-ci*ci),f=eta*ci-Math.sqrt(k2);
+        const tx=eta*dx+f*nx,ty=eta*dy+f*ny;
+        lecks.push([qx,qy,qx+tx*400,qy+ty*400,I*(1-Rf)*STRAHLEN]);
+        I*=Rf;
+      }
+      dx+=2*ci*nx;dy+=2*ci*ny;const l=Math.hypot(dx,dy);dx/=l;dy/=l;px=qx;py=qy;
+    }
+  }
+  return {segmente,lecks,ankunft};
+}
+
+function zeichneB(){
+  const R=radiusMM*PX_MM,erg=verfolge(R);
+  const achse=`M${XL} ${CY+R}H${CX}A${R} ${R} 0 0 0 ${CX} ${CY-R}H${XL}`;
+  $('faserRand').setAttribute('d',achse);$('faserKern').setAttribute('d',achse);
+  const linie=([a,b,c,d,i],w)=>`<path d="M${a.toFixed(1)} ${b.toFixed(1)}L${c.toFixed(1)} ${d.toFixed(1)}" stroke="${LICHT}" stroke-width="${w}" stroke-opacity="${(0.1+0.75*i).toFixed(3)}" stroke-linecap="round"/>`;
+  $('strahlen').innerHTML=erg.lecks.filter(s=>s[4]>0.02).map(s=>linie(s,2.5)).join('')+erg.segmente.map(s=>linie(s,1.6)).join('');
+  $('lampe').setAttribute('y',CY+R-15);
+  const z=$('ziel');z.setAttribute('cy',CY-R);z.setAttribute('fill',LICHT);z.setAttribute('fill-opacity',(0.08+0.8*erg.ankunft).toFixed(3));
+  z.setAttribute('stroke',LICHT);z.setAttribute('stroke-width',2);
+  const proz=Math.round(100*erg.ankunft);
+  $('zielText').setAttribute('y',CY-R-(R<40?24:20));$('zielText').textContent=`${proz} % kommen an`;
+  $('knauf').setAttribute('transform',`translate(${CX+R} ${CY})`);
+  $('griffB').setAttribute('cx',CX+R);$('griffB').setAttribute('cy',CY);
+  const rr=$('radius');rr.value=radiusMM;fuelle(rr);
+  $('radiusWert').textContent=fmt(radiusMM,1)+' mm';
+  const m=$('meldungB');
+  if(proz>=100){m.className='meldung ok';m.textContent='Alles kommt an: An jeder Wand wird das Licht total reflektiert.';}
+  else{m.className='meldung warn';m.textContent=`Zu eng! An der Außenkurve trifft das Licht zu steil auf – ${100-proz} % gehen verloren.`;}
+}
+$('radius').addEventListener('input',e=>{radiusMM=+e.target.value;zeichneB();});
+ziehbar($('bildB'),$('griffB'),p=>{radiusMM=Math.max(3,Math.min(25,Math.round((p.x-CX)/PX_MM*2)/2));zeichneB();});
+
+zeichneA();zeichneB();
+</script>
+<script src="../../../assets/qr-teilen.js" defer></script>
+</body>
+</html>

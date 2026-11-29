@@ -45,6 +45,102 @@ window.PLATTFORM = {
    --------------------------------------------------------- */
 window.SIMULATIONEN = [
   {
+    id: "gps-uhren",
+    titel: "GPS braucht Einstein – Uhren im Satelliten",
+    fach: "physik",
+    stufen: ["10", "Q1", "Q2"],
+    thema: "Wissensplakat · Alltagstechnik",
+    beschreibung: "Schieb einen Satelliten hoch und runter: Schwerkraft und Tempo verstellen seine Uhr – finde die Höhe, in der sie richtig geht.",
+    pfad: "sims/plakate/gps-uhren/",
+    sozialform: "Einzeln am iPad oder Handy (QR-Code am Plakat)",
+    dauer: "5–10 min",
+    datum: "2026-11-29"
+  },
+  {
+    id: "glasfaser",
+    titel: "Licht um die Kurve – Glasfaser",
+    fach: "physik",
+    stufen: ["8", "9"],
+    thema: "Wissensplakat · Alltagstechnik",
+    beschreibung: "Sperr Licht im Glas ein: Totalreflexion an einer Grenzfläche und in einem gebogenen Lichtleiter.",
+    pfad: "sims/plakate/glasfaser/",
+    sozialform: "Einzeln am iPad oder Handy (QR-Code am Plakat)",
+    dauer: "5–10 min",
+    datum: "2026-11-29"
+  },
+  {
+    id: "gegenschall",
+    titel: "Stille durch Gegenschall",
+    fach: "physik",
+    stufen: ["8", "9", "10"],
+    thema: "Wissensplakat · Alltagstechnik",
+    beschreibung: "Lösch Lärm mit einer zweiten Welle aus – Interferenz wie im Noise-Cancelling-Kopfhörer, mit Ton.",
+    pfad: "sims/plakate/gegenschall/",
+    sozialform: "Einzeln am iPad oder Handy (QR-Code am Plakat)",
+    dauer: "5–10 min",
+    datum: "2026-11-29"
+  },
+  {
+    id: "led-farbe",
+    titel: "Licht aus der Lücke – LED-Farben",
+    fach: "physik",
+    stufen: ["10", "Q2"],
+    thema: "Wissensplakat · Alltagstechnik",
+    beschreibung: "Stell die Bandlücke einer LED ein und sieh, welche Farbe entsteht – von Infrarot bis UV.",
+    pfad: "sims/plakate/led-farbe/",
+    sozialform: "Einzeln am iPad oder Handy (QR-Code am Plakat)",
+    dauer: "5–10 min",
+    datum: "2026-11-29"
+  },
+  {
+    id: "kernfusion",
+    titel: "Kernfusion – Wie heiß muss es sein?",
+    fach: "physik",
+    stufen: ["10", "Q1", "Q2"],
+    thema: "Wissensplakat · Forschung",
+    beschreibung: "Viele Kerne im heißen Plasma: Nur die schnellsten Paare überwinden die Abstoßung und verschmelzen. Mit abschaltbarem Magnetkäfig.",
+    pfad: "sims/plakate/kernfusion/",
+    sozialform: "Einzeln am iPad oder Handy (QR-Code am Plakat)",
+    dauer: "5–10 min",
+    datum: "2026-11-29"
+  },
+  {
+    id: "windkraft",
+    titel: "Windenergieanlage – doppelter Wind, achtfache Leistung",
+    fach: "physik",
+    stufen: ["9", "10"],
+    thema: "Wissensplakat · Ingenieurtechnik",
+    beschreibung: "Wind und Rotordurchmesser einstellen, Leistung in MW und Haushalten ablesen; mit Betz-Grenze, Nennleistung und Sturmabschaltung.",
+    pfad: "sims/plakate/windkraft/",
+    sozialform: "Einzeln am iPad oder Handy (QR-Code am Plakat)",
+    dauer: "5–10 min",
+    datum: "2026-11-29"
+  },
+  {
+    id: "hydraulik",
+    titel: "Hydraulik – ein Auto mit dem kleinen Finger heben",
+    fach: "physik",
+    stufen: ["8", "9"],
+    thema: "Wissensplakat · Ingenieurtechnik",
+    beschreibung: "Pumpen am kleinen Kolben: Gleicher Druck verstärkt die Kraft, doch der Weg wird im selben Maß kleiner.",
+    pfad: "sims/plakate/hydraulik/",
+    sozialform: "Einzeln am iPad oder Handy (QR-Code am Plakat)",
+    dauer: "5–10 min",
+    datum: "2026-11-29"
+  },
+  {
+    id: "urknall",
+    titel: "Urknall – Wo ist die Mitte des Universums?",
+    fach: "physik",
+    stufen: ["10", "Q2"],
+    thema: "Wissensplakat · Universum",
+    beschreibung: "Das Universum dehnt sich aus; jede Galaxie kann die Heimat sein, von der aus alle anderen fliehen (Hubble-Gesetz, Rotverschiebung).",
+    pfad: "sims/plakate/urknall/",
+    sozialform: "Einzeln am iPad oder Handy (QR-Code am Plakat)",
+    dauer: "5–10 min",
+    datum: "2026-11-29"
+  },
+  {
     id: "sonnendach",
     titel: "Sonnendach – Licht und Schatten am Fahrradunterstand",
     fach: "mathe",

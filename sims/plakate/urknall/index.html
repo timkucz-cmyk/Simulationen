@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="de" class="plakat kursraum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Urknall · Wo ist die Mitte des Universums?</title>
+<style>
+/* Tokens aus dem LMG-Designsystem (Werte wie in assets/lmg.css, hier eigenständig) */
+:root{
+  --surface-page:#ffffff; --surface-soft:#f6f6f4; --surface-sunken:#ecece8; --surface-ink:#1a1c1f;
+  --fg-1:#17181a; --fg-2:#3d4147; --fg-3:#646a72; --fg-4:#9097a0; --fg-5:#c2c7cd;
+  --line-1:#e4e5e3; --line-2:#cfd1cf; --line-3:#a8acaa;
+  --mathe:#B61E33; --mathe-soft:#f5e1e3;
+  --physik:#2C5282; --physik-soft:#e8eef5; --physik-line:#b9c8da; --physik-ink:#1d3a5c;
+  --ok:#3f6e3a; --ok-soft:#e7eee5; --warn:#8a6a1e; --warn-soft:#f3ecd9;
+  --hl-soft:#ede5f2; --hl-ink:#6b4a8a; --hl-line:#d6c5e0;
+  --radius-sm:4px; --radius-md:6px; --radius-lg:10px; --radius-pill:999px;
+  --shadow-1:0 1px 2px rgba(20,22,25,.04),0 1px 1px rgba(20,22,25,.03);
+  --shadow-2:0 2px 6px rgba(20,22,25,.05),0 1px 2px rgba(20,22,25,.04);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--surface-soft);color:var(--fg-1);
+  font-family:"Source Sans 3",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--physik);outline-offset:3px;border-radius:var(--radius-sm)}
+[hidden]{display:none!important}
+
+.brandline{height:4px;background:linear-gradient(90deg,var(--mathe) 0 50%,var(--physik) 50% 100%)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px 40px}
+@media (min-width:700px){.wrap{padding:0 32px 48px}}
+header.top{padding:14px 0 2px}
+.backlink{display:inline-block;margin:0 0 8px;font-size:.92rem;color:var(--fg-3);text-decoration:none}
+.backlink:hover{color:var(--fg-1);text-decoration:underline}
+.kicker{margin:0;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--physik)}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.15;margin:2px 0 0;letter-spacing:-.01em}
+.frage{margin:6px 0 0;font-size:clamp(18px,4.6vw,21px);line-height:1.35;font-weight:600;color:var(--physik-ink);max-width:42ch}
+
+.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:14px;align-items:start}
+@media (min-width:900px){.stage{grid-template-columns:minmax(0,1fr) 340px}}
+.card{background:var(--surface-page);border:1px solid var(--line-2);border-radius:var(--radius-lg);box-shadow:var(--shadow-1);overflow:hidden}
+.scene{background:var(--surface-ink)}
+.scene canvas{display:block;width:min(100%,62vh);aspect-ratio:1/1;margin:0 auto;touch-action:manipulation;cursor:pointer}
+.welle{border-top:1px solid var(--fg-2);padding:6px 12px 8px;color:var(--fg-5);font-size:14px}
+.welle .kopf{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.welle b{color:#fff;font-variant-numeric:tabular-nums}
+.welle canvas{display:block;width:100%;height:40px;margin-top:2px}
+.panel{padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px}
+
+.rg-kopf{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600}
+.rg-kopf output{font-variant-numeric:tabular-nums;font-size:21px;font-weight:700;color:var(--physik-ink);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;touch-action:pan-y;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--physik) var(--p),var(--line-2) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;background:var(--physik);border:4px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);margin-top:-12px}
+input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:var(--line-2)}
+input[type=range]::-moz-range-progress{height:10px;border-radius:5px;background:var(--physik)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--physik);border:4px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.btn{border:1px solid var(--physik);background:var(--physik);color:#fff;border-radius:var(--radius-md);padding:8px 16px;min-height:44px;cursor:pointer;font-weight:600;min-width:150px}
+.btn:hover{background:var(--physik-ink);border-color:var(--physik-ink)}
+.klein{margin:0;font-size:15px;color:var(--fg-3)}
+.klein b{color:var(--fg-1);font-variant-numeric:tabular-nums}
+
+.meldung{margin:0;padding:10px 12px;border-radius:var(--radius-md);background:var(--physik-soft);color:var(--physik-ink);font-weight:600;min-height:72px}
+.meldung.ok{background:var(--ok-soft);color:var(--ok)}
+
+.probier{margin:18px 0 0}
+.probier h2,.dahinter summary{font-size:15px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3);margin:0 0 6px}
+.probier ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.probier li{background:var(--surface-page);border:1px solid var(--line-1);border-left:3px solid var(--physik);border-radius:var(--radius-md);padding:8px 12px}
+details.dahinter{margin-top:16px;background:var(--surface-page);border:1px solid var(--line-2);border-radius:var(--radius-lg)}
+details.dahinter summary{cursor:pointer;padding:12px 14px;margin:0;min-height:44px;color:var(--physik-ink)}
+details.dahinter .in{padding:0 16px 12px;max-width:75ch}
+details.dahinter p{margin:0 0 8px}
+details.lehrkraft{margin-top:12px;border:1px solid var(--line-2);border-radius:var(--radius-lg);background:var(--surface-soft)}
+details.lehrkraft summary{cursor:pointer;padding:12px 14px;font-weight:600;color:var(--fg-2);min-height:44px}
+details.lehrkraft .in{padding:0 16px 12px}
+details.lehrkraft dl{margin:0}
+details.lehrkraft dt{font-weight:700;margin-top:8px}
+details.lehrkraft dd{margin:0;max-width:95ch}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../plakat.css">
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <a class="backlink noprint" href="../../../katalog.html?stufe=10&amp;fach=physik">← Alle Simulationen</a>
+    <p class="kicker">Universum · Ausprobieren</p>
+    <h1>Urknall</h1>
+    <p class="daten">13,8 MRD. JAHRE · HINTERGRUNDSTRAHLUNG HEUTE: −270 °C</p>
+    <p class="frage">Finde den Mittelpunkt des Universums!</p>
+  </header>
+
+  <div class="stage">
+    <section class="card scene" aria-label="Ausschnitt des Universums">
+      <canvas id="cv" role="img" aria-label="Viele Galaxien auf dunklem Grund. Die Heimat-Galaxie ist markiert; Pfeile zeigen, wie schnell sich die anderen von ihr entfernen. Tippe eine Galaxie an, um sie zur Heimat zu machen."></canvas>
+      <div class="welle" aria-hidden="true">
+        <div class="kopf"><span>Licht unterwegs zu dir</span><span>gedehnt <b id="dehnung">×1,0</b></span></div>
+        <canvas id="wcv"></canvas>
+      </div>
+    </section>
+
+    <aside class="card panel" aria-label="Zeit und Beobachtung">
+      <div>
+        <div class="rg-kopf"><label for="zeit">Alter des Universums</label><output id="zeitOut" for="zeit"></output></div>
+        <input type="range" id="zeit" min="5" max="13.8" step="0.1" value="5">
+      </div>
+      <button class="btn" id="play">▶ Abspielen</button>
+      <p class="meldung" id="msg" role="status"></p>
+      <p class="klein">Eine Galaxie in 100 Mio. Lichtjahren Abstand entfernt sich mit <b id="vOut"></b>.</p>
+    </aside>
+  </div>
+
+  <section class="probier">
+    <h2>Probier mal</h2>
+    <ul>
+      <li>Tippe eine Galaxie am Rand an – sie wird deine neue Heimat. Sieht es von dort anders aus?</li>
+      <li>Vergleiche die Pfeile: Welche Galaxien entfernen sich am schnellsten?</li>
+    </ul>
+  </section>
+
+  <details class="dahinter">
+    <summary>Was steckt dahinter?</summary>
+    <div class="in">
+      <p>Nicht die Galaxien fliegen durch den Raum – der Raum zwischen ihnen dehnt sich aus. Deshalb entfernen sich von jeder Galaxie aus alle anderen, umso schneller, je weiter sie weg sind: v = H<sub>0</sub> · d (Hubble-Gesetz, H<sub>0</sub> ≈ 70 km/s je 3,26 Mio. Lichtjahre). Einen Mittelpunkt gibt es nicht. Auch das Licht wird unterwegs gedehnt und dadurch röter (Rotverschiebung): Das älteste Licht, die Hintergrundstrahlung, wurde rund 1 100-fach gedehnt und kommt heute als Mikrowellen an – wie von einem Körper mit 2,7 K (etwa −270 °C).</p>
+      <p>Vereinfacht: nur zwei Dimensionen, Galaxien gleichmäßig verteilt, viel zu groß gezeichnet und ohne Eigenbewegung. Sie selbst wachsen nicht mit, weil die Schwerkraft sie zusammenhält. Die Ausdehnung folgt dem heutigen Standardmodell.</p>
+    </div>
+  </details>
+
+  <details class="lehrkraft"><summary>Für Lehrkräfte</summary><div class="in"><dl>
+    <dt>Zweck</dt><dd>QR-Code-Ziel des Wissensplakats „Urknall“: Die Expansion hat kein Zentrum – von jeder Galaxie aus gilt dasselbe Hubble-Gesetz. Rotverschiebung als Dehnung der Wellenlänge mit dem Skalenfaktor. Passt zu Astronomie (Klasse 9/10) und zur Q-Phase.</dd>
+    <dt>Modell</dt><dd>Skalenfaktor a(t) des flachen ΛCDM-Modells (Ω<sub>m</sub> = 0,31, Ω<sub>Λ</sub> = 0,69, H<sub>0</sub> = 67,7 km/s/Mpc), normiert auf a(13,8 Mrd. Jahre) = 1; zwischen 5 und 13,8 Mrd. Jahren wächst a um den Faktor 2,2. 110 Galaxien auf einem periodisch fortgesetzten Gitter mitbewegter Koordinaten; Bildschirmbreite = 400 Mio. Lichtjahre (physikalisch, fest). Pfeile ∝ H(t) · d, also Fluchtgeschwindigkeit relativ zur gewählten Heimat. Beispiel: heute 100 Mio. Lj ≈ 30,7 Mpc → v ≈ 2 100 km/s; vor 8,8 Mrd. Jahren (Alter 5 Mrd. Jahre) war H etwa doppelt so groß. Die Lichtwelle zeigt λ(t) / λ(5 Mrd. Jahre) = a(t) / a(5 Mrd. Jahre).</dd>
+    <dt>Hinweise</dt><dd>Gesprächsimpulse: Rosinenkuchen- oder Luftballon-Analogie; warum „Urknall“ keine Explosion an einem Ort war; was „Rand“ bedeuten würde. Es werden keine Daten gespeichert oder übertragen.</dd>
+  </dl></div></details>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C={bg:css('--surface-ink'),pfeil:css('--hl-line'),heim:css('--warn-soft'),blau:css('--physik-line'),rot:css('--mathe'),
+  gal:['#ffffff',css('--fg-5'),css('--physik-line'),css('--hl-line'),css('--warn-soft')]};
+const fmt=(x,d=0)=>x.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}).replace(/\./g,' ');
+
+// ---------- Kosmologie: flaches ΛCDM ----------
+const OM=.31,OL=.69,H0=67.7,H0G=H0/977.8;       // H0 in 1/Mrd. Jahre (1 km/s/Mpc = 1/977,8 Mrd. Jahre)
+const aRoh=t=>Math.cbrt(OM/OL)*Math.pow(Math.sinh(1.5*Math.sqrt(OL)*H0G*t),2/3);
+const T0=13.8,TMIN=5,a=t=>aRoh(t)/aRoh(T0);
+const H=t=>H0*Math.sqrt(OM/a(t)**3+OL);         // km/s/Mpc
+const MPC_100MLJ=100/3.2616;                     // 100 Mio. Lichtjahre in Mpc
+const BREITE_MLJ=400;                            // Bildbreite in Mio. Lichtjahren (physikalisch, fest)
+const SICHT=.45;                                 // heute sichtbarer Anteil des (periodischen) Ausschnitts
+
+// ---------- Galaxien (mitbewegte Koordinaten im Einheitsquadrat, periodisch) ----------
+let seed=7;const rnd=()=>((seed=(seed*16807)%2147483647)-1)/2147483646;
+const wrap=d=>d-Math.round(d);
+const G=[];
+for(let k=0;k<5000&&G.length<110;k++){
+  const x=rnd(),y=rnd();
+  if(G.every(g=>Math.hypot(wrap(g.x-x),wrap(g.y-y))>.055))
+    G.push({x,y,r:2+rnd()*2.6,e:.35+rnd()*.65,w:rnd()*Math.PI,c:C.gal[Math.floor(rnd()*C.gal.length)],spirale:rnd()<.6});
+}
+let heim=G.reduce((b,g,i)=>Math.hypot(g.x-.5,g.y-.5)<Math.hypot(G[b].x-.5,G[b].y-.5)?i:b,0);
+let cx=G[heim].x,cy=G[heim].y,flug=null;          // Bildmitte (mitbewegt), Übergang beim Heimatwechsel
+const besucht=new Set();
+
+let t=TMIN,spielt=false,last=null;
+const cv=$('cv'),ctx=cv.getContext('2d'),wcv=$('wcv'),wctx=wcv.getContext('2d');let W=300,dpr=1;
+function resize(){dpr=window.devicePixelRatio||1;W=cv.clientWidth;cv.width=Math.round(W*dpr);cv.height=Math.round(W*dpr);
+  wcv.width=Math.round(wcv.clientWidth*dpr);wcv.height=Math.round(40*dpr);zeichne();}
+window.addEventListener('resize',resize);
+
+// Bildschirmposition aller sichtbaren Galaxien (inkl. periodischer Kopien)
+function positionen(){
+  const S=a(t)*W/SICHT,out=[];
+  for(let i=0;i<G.length;i++){const g=G[i],dx=wrap(g.x-cx),dy=wrap(g.y-cy);
+    for(let ox=-1;ox<=1;ox++)for(let oy=-1;oy<=1;oy++){
+      const X=W/2+(dx+ox)*S,Y=W/2+(dy+oy)*S;
+      if(X>-20&&X<W+20&&Y>-20&&Y<W+20)out.push({i,X,Y,g});}}
+  return out;
+}
+function pfeil(x,y,dx,dy){
+  const l=Math.hypot(dx,dy);if(l<5)return;
+  const ux=dx/l,uy=dy/l,ex=x+dx,ey=y+dy;
+  ctx.beginPath();ctx.moveTo(x+ux*7,y+uy*7);ctx.lineTo(ex,ey);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(ex-ux*6-uy*3.5,ey-uy*6+ux*3.5);ctx.lineTo(ex-ux*6+uy*3.5,ey-uy*6-ux*3.5);ctx.closePath();ctx.fill();
+}
+function zeichne(){
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=C.bg;ctx.fillRect(0,0,W,W);
+  const P=positionen(),k=.22*H(t)/H0;
+  // Pfeile: Fluchtgeschwindigkeit relativ zur Heimat, v = H · d
+  ctx.strokeStyle=C.pfeil;ctx.fillStyle=C.pfeil;ctx.lineWidth=1.6;ctx.globalAlpha=.75;
+  for(const p of P)pfeil(p.X,p.Y,(p.X-W/2)*k,(p.Y-W/2)*k);
+  ctx.globalAlpha=1;
+  for(const p of P){const g=p.g,s=g.r*Math.max(1,W/420);
+    ctx.save();ctx.translate(p.X,p.Y);ctx.rotate(g.w);
+    ctx.globalAlpha=.09;ctx.fillStyle=g.c;ctx.beginPath();ctx.ellipse(0,0,s*2.3,s*2.3*g.e,0,0,7);ctx.fill();
+    ctx.globalAlpha=1;ctx.beginPath();ctx.ellipse(0,0,s,s*g.e,0,0,7);ctx.fill();
+    if(g.spirale){ctx.strokeStyle=g.c;ctx.lineWidth=1;ctx.globalAlpha=.6;
+      ctx.beginPath();ctx.ellipse(0,0,s*2,s*2*g.e,0,.2,2.2);ctx.stroke();ctx.beginPath();ctx.ellipse(0,0,s*2,s*2*g.e,0,3.3,5.3);ctx.stroke();}
+    ctx.restore();}
+  ctx.globalAlpha=1;
+  // Heimat (immer in der Mitte, außer während des Übergangs)
+  const hp=P.find(p=>p.i===heim&&Math.abs(p.X-W/2)<W/2&&Math.abs(p.Y-W/2)<W/2)||{X:W/2,Y:W/2};
+  ctx.strokeStyle=C.heim;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(hp.X,hp.Y,15,0,7);ctx.stroke();
+  ctx.fillStyle=C.heim;ctx.font='600 14px "Source Sans 3",system-ui,sans-serif';ctx.textAlign='center';
+  ctx.fillText('Heimat',hp.X,hp.Y+32);
+  // Maßstab: 100 Mio. Lichtjahre
+  const L=W*100/BREITE_MLJ;ctx.strokeStyle=C.gal[1];ctx.fillStyle=C.gal[1];ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(12,W-14);ctx.lineTo(12+L,W-14);ctx.moveTo(12,W-19);ctx.lineTo(12,W-9);ctx.moveTo(12+L,W-19);ctx.lineTo(12+L,W-9);ctx.stroke();
+  ctx.font='13px "Source Sans 3",system-ui,sans-serif';ctx.textAlign='left';ctx.fillText('100 Mio. Lichtjahre',12,W-24);
+  welle();
+}
+// Lichtwelle: Wellenlänge wächst mit dem Skalenfaktor; Farbe blendet von Blau nach Rot
+function welle(){
+  const w=wcv.clientWidth,f=a(t)/a(TMIN),lam=20*f,q=Math.min(1,(f-1)/1.1);
+  wctx.setTransform(dpr,0,0,dpr,0,0);wctx.clearRect(0,0,w,40);wctx.lineWidth=2.5;
+  for(const [col,al] of [[C.blau,1-q],[C.rot,q]]){if(al<=0)continue;
+    wctx.globalAlpha=al;wctx.strokeStyle=col;wctx.beginPath();
+    for(let x=0;x<=w;x+=2){const y=20-13*Math.sin(2*Math.PI*x/lam);x?wctx.lineTo(x,y):wctx.moveTo(x,y);}wctx.stroke();}
+  wctx.globalAlpha=1;
+  $('dehnung').textContent='×'+fmt(f,1);
+}
+
+let letzteMeldung='';
+function texte(){
+  $('zeitOut').textContent=fmt(t,1)+' Mrd. Jahre';
+  const z=$('zeit');z.value=t;z.style.setProperty('--p',(100*(t-TMIN)/(T0-TMIN))+'%');
+  $('vOut').textContent='≈ '+fmt(Math.round(H(t)*MPC_100MLJ/100)*100)+' km/s';
+  $('play').textContent=spielt?'Ⅱ Pause':t>=T0-1e-6?'↻ Noch einmal':'▶ Abspielen';
+  const n=besucht.size,m=$('msg');let txt,ok=false;
+  if(n===0)txt='Von deiner Heimat aus fliegen alle anderen Galaxien weg. Ist sie die Mitte? Tippe eine andere Galaxie an!';
+  else if(n===1)txt='Neue Heimat – und wieder fliegen alle weg, die fernen am schnellsten. Probier noch eine!';
+  else if(n===2)txt='Schon wieder! Sieht jede Galaxie aus wie die Mitte?';
+  else{ok=true;txt='Von jeder Galaxie aus sieht es gleich aus: Es gibt keinen Mittelpunkt. Der Raum dehnt sich überall aus.';}
+  if(txt!==letzteMeldung){m.textContent=txt;m.className='meldung'+(ok?' ok':'');letzteMeldung=txt;}
+}
+
+function waehle(e){
+  const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  let best=null,bd=32;
+  for(const p of positionen()){const d=Math.hypot(p.X-x,p.Y-y);if(d<bd&&p.i!==heim){bd=d;best=p;}}
+  if(!best)return;
+  const g=G[best.i];
+  flug={x0:cx,y0:cy,dx:wrap(g.x-cx),dy:wrap(g.y-cy),u:0};
+  heim=best.i;besucht.add(heim);
+  if(!spielt&&t>=T0-1e-6){t=TMIN;}
+  if(!spielt)spielt=true;
+  texte();
+}
+cv.addEventListener('pointerdown',waehle);
+$('zeit').addEventListener('input',e=>{t=+e.target.value;spielt=false;texte();zeichne();});
+$('play').onclick=()=>{if(t>=T0-1e-6)t=TMIN;spielt=!spielt;texte();};
+
+function frame(now){
+  if(last!==null){
+    const dt=Math.max(0,Math.min(.1,(now-last)/1000));
+    if(spielt){t=Math.min(T0,t+1.5*dt);if(t>=T0)spielt=false;}
+    if(flug){flug.u=Math.min(1,flug.u+dt/.8);const e=flug.u<.5?2*flug.u*flug.u:1-2*(1-flug.u)**2;
+      cx=flug.x0+flug.dx*e;cy=flug.y0+flug.dy*e;if(flug.u>=1){cx=G[heim].x;cy=G[heim].y;flug=null;}}
+    texte();zeichne();
+  }
+  last=now;requestAnimationFrame(frame);
+}
+document.addEventListener('visibilitychange',()=>last=null);
+resize();texte();requestAnimationFrame(frame);
+setTimeout(()=>{if(t===TMIN&&!spielt){spielt=true;texte();}},700);
+</script>
+<script src="../../../assets/qr-teilen.js" defer></script>
+</body>
+</html>

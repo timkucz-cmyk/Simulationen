@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="de" class="plakat flur">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GPS braucht Einstein · Uhren im Satelliten</title>
+<style>
+/* Tokens aus dem LMG-Designsystem (Werte wie in assets/lmg.css, hier eigenständig) */
+:root{
+  --surface-page:#ffffff; --surface-soft:#f6f6f4; --surface-sunken:#ecece8; --surface-ink:#1a1c1f;
+  --fg-1:#17181a; --fg-2:#3d4147; --fg-3:#646a72; --fg-4:#9097a0; --fg-5:#c2c7cd;
+  --line-1:#e4e5e3; --line-2:#cfd1cf; --line-3:#a8acaa;
+  --mathe:#B61E33; --mathe-soft:#f5e1e3; --mathe-ink:#6f0f1c;
+  --physik:#2C5282; --physik-soft:#e8eef5; --physik-line:#b9c8da; --physik-ink:#1d3a5c;
+  --ok:#3f6e3a; --ok-soft:#e7eee5; --warn:#8a6a1e; --warn-soft:#f3ecd9;
+  --hl-soft:#ede5f2; --hl-ink:#6b4a8a; --hl-line:#d6c5e0;
+  --radius-sm:4px; --radius-md:6px; --radius-lg:10px; --radius-pill:999px;
+  --shadow-1:0 1px 2px rgba(20,22,25,.04),0 1px 1px rgba(20,22,25,.03);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--surface-soft);color:var(--fg-1);
+  font-family:"Source Sans 3",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--physik);outline-offset:3px;border-radius:var(--radius-sm)}
+[hidden]{display:none!important}
+
+.brandline{height:4px;background:linear-gradient(90deg,var(--mathe) 0 50%,var(--physik) 50% 100%)}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 40px}
+@media (min-width:700px){.wrap{padding:0 32px 48px}}
+header.top{padding:12px 0 2px}
+.backlink{display:inline-flex;align-items:center;min-height:44px;font-size:.92rem;color:var(--fg-3);text-decoration:none}
+.backlink:hover{color:var(--fg-1);text-decoration:underline}
+.kicker{margin:2px 0 2px;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--physik)}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.12;margin:0;letter-spacing:-.01em}
+.frage{margin:8px 0 14px;font-size:clamp(19px,4.8vw,23px);line-height:1.3;font-weight:600;color:var(--physik-ink);text-wrap:pretty}
+
+.karte{background:var(--surface-page);border:1px solid var(--line-2);border-radius:var(--radius-lg);box-shadow:var(--shadow-1);overflow:hidden;margin:0 0 14px}
+.karte svg{display:block;width:100%;height:auto;-webkit-user-select:none;user-select:none}
+.karte svg text{font-family:inherit}
+.griff{cursor:grab;touch-action:none}
+.griff:active{cursor:grabbing}
+.karte h2{margin:0;padding:12px 16px 0;font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-3)}
+
+.regler{padding:8px 16px 2px;border-top:1px solid var(--line-1)}
+.regler .kopf{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.regler label{font-weight:600;color:var(--fg-2)}
+.regler output{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--physik-ink);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:var(--radius-pill);background:linear-gradient(90deg,var(--physik) 0 var(--p,50%),var(--line-2) var(--p,50%) 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-12px;border-radius:50%;background:var(--physik);border:3px solid var(--surface-page);box-shadow:0 1px 4px rgba(20,22,25,.35)}
+input[type=range]::-moz-range-track{height:8px;border-radius:var(--radius-pill);background:var(--line-2)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:var(--radius-pill);background:var(--physik)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--physik);border:3px solid var(--surface-page);box-shadow:0 1px 4px rgba(20,22,25,.35)}
+
+.marken{display:flex;flex-wrap:wrap;gap:8px;padding:4px 16px 14px}
+.marke{min-height:44px;padding:6px 14px;border:1px solid var(--line-2);border-radius:var(--radius-pill);background:var(--surface-page);font-weight:600;color:var(--fg-2);cursor:pointer}
+.marke small{font-weight:400;color:var(--fg-3);margin-left:4px}
+.marke:hover{border-color:var(--physik);color:var(--physik-ink)}
+.marke[aria-pressed="true"]{background:var(--physik);border-color:var(--physik);color:#fff}
+.marke[aria-pressed="true"] small{color:var(--physik-soft)}
+
+.werte{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line-1);border-top:1px solid var(--line-1)}
+.wert{background:var(--surface-page);padding:8px 12px 10px;min-width:0}
+.wert .k{display:block;font-size:13px;font-weight:600;color:var(--fg-3)}
+.wert .v{display:block;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.meldung{margin:0;padding:12px 16px;border-top:1px solid var(--line-1);font-weight:600;color:var(--fg-2);min-height:50px}
+.meldung.ok{background:var(--ok-soft);color:var(--ok)}
+.meldung.warn{background:var(--warn-soft);color:var(--warn)}
+
+.bilanz{padding:8px 16px 4px}
+.zeile{display:grid;grid-template-columns:minmax(0,1fr) 92px;align-items:center;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--line-1)}
+.zeile .name{grid-column:1/-1;font-weight:600;color:var(--fg-2);line-height:1.25}
+.zeile .name small{font-weight:400;color:var(--fg-3)}
+.zeile .zahl{text-align:right;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.balken{position:relative;height:16px;background:var(--surface-soft);border-radius:var(--radius-sm)}
+.balken::after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--fg-3)}
+.balken i{position:absolute;top:0;bottom:0;border-radius:var(--radius-sm)}
+.plus{background:var(--ok)} .minus{background:var(--mathe)}
+.zahl.plus{background:none;color:var(--ok)} .zahl.minus{background:none;color:var(--mathe)}
+.zeile.summe .name{color:var(--fg-1)}
+.zeile.summe .balken{height:22px}
+.zeile.summe .zahl{font-size:24px}
+.skala{display:flex;justify-content:space-between;margin:2px 104px 0 0;font-size:12px;color:var(--fg-3)}
+.fehler{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px;margin:10px 16px 14px;padding:10px 14px;border-radius:var(--radius-md);background:var(--physik-soft);color:var(--physik-ink)}
+.fehler .k{font-weight:600}
+.fehler .v{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.probier{margin:18px 0 14px;padding:12px 16px;border-left:3px solid var(--physik);background:var(--surface-page);border-radius:0 var(--radius-md) var(--radius-md) 0}
+.probier h2{margin:0 0 2px;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--physik)}
+.probier ul{margin:0;padding-left:20px}
+.probier li{margin:4px 0}
+
+details.dahinter,details.lehrkraft{margin-top:12px;border:1px solid var(--line-2);border-radius:var(--radius-lg);background:var(--surface-page)}
+details.lehrkraft{background:var(--surface-soft)}
+details summary{cursor:pointer;padding:12px 16px;font-weight:600;color:var(--fg-2)}
+details .in{padding:0 16px 14px}
+details .in p{margin:0 0 8px;max-width:70ch}
+details.lehrkraft dl{margin:0}
+details.lehrkraft dt{font-weight:700;margin-top:8px}
+details.lehrkraft dd{margin:0;max-width:95ch}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../plakat.css">
+</head>
+<body>
+<main class="wrap zwei">
+  <header class="top" style="background-image:url(bild.jpg)">
+    <a class="backlink noprint" href="../../../katalog.html?stufe=10&amp;fach=physik">← Alle Simulationen</a>
+    <p class="kicker">Alltagstechnik · Ausprobieren</p>
+    <h1>GPS braucht Einstein</h1>
+    <p class="daten">+45 µs SCHWERKRAFT · −7 µs TEMPO = +38 µs PRO TAG</p>
+    <p class="bildnachweis">Bild: U.S. Air Force, gemeinfrei</p>
+    <p class="frage">Schaffst du es, die Höhe zu finden, in der eine Uhr im Satelliten genau richtig geht?</p>
+  </header>
+
+  <section class="karte" aria-label="Satellit auf seiner Bahn">
+    <svg id="bild" viewBox="0 0 400 236" role="img" aria-labelledby="bildText">
+      <title id="bildText">Erde und Satellit auf einer Kreisbahn. Den Satelliten kannst du nach links und rechts ziehen.</title>
+      <defs>
+        <marker id="spitze" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="var(--physik)"/></marker>
+      </defs>
+      <rect width="400" height="236" fill="var(--surface-page)"/>
+      <circle id="bahn" cx="48" cy="112" fill="none" stroke="var(--line-3)" stroke-width="2" stroke-dasharray="3 9" stroke-linecap="round"/>
+      <circle cx="48" cy="112" r="44.5" fill="var(--physik-soft)" stroke="var(--physik)" stroke-width="2"/>
+      <text x="48" y="118" text-anchor="middle" style="font-size:17px;font-weight:700;fill:var(--physik-ink)">Erde</text>
+      <g id="skala" style="font-size:13px;fill:var(--fg-3)"></g>
+      <g id="sat">
+        <path id="pfeil" stroke="var(--physik)" stroke-width="3" marker-end="url(#spitze)"/>
+        <text id="pfeilText" text-anchor="end" style="font-size:14px;font-weight:600;fill:var(--physik)"></text>
+        <rect x="-24" y="-3.5" width="15" height="7" fill="var(--physik-line)" stroke="var(--physik)" stroke-width="1.2"/>
+        <rect x="9" y="-3.5" width="15" height="7" fill="var(--physik-line)" stroke="var(--physik)" stroke-width="1.2"/>
+        <rect x="-8" y="-6" width="16" height="12" rx="2" fill="var(--physik-ink)"/>
+        <circle r="3" fill="var(--surface-page)"/>
+      </g>
+      <circle id="griff" class="griff" r="28" fill="transparent" pointer-events="all"/>
+    </svg>
+    <div class="regler">
+      <div class="kopf"><label for="hoehe">Bahnhöhe über der Erde</label><output id="hoeheWert" for="hoehe"></output></div>
+      <input type="range" id="hoehe" min="0" max="40000" step="10" value="20200">
+    </div>
+    <div class="marken" role="group" aria-label="Bekannte Satelliten">
+      <button class="marke" data-h="400">ISS <small>400 km</small></button>
+      <button class="marke" data-h="20200">GPS <small>20 200 km</small></button>
+      <button class="marke" data-h="35786">TV-Satellit <small>35 786 km</small></button>
+    </div>
+    <div class="werte">
+      <div class="wert"><span class="k">Tempo</span><span class="v" id="wTempo"></span></div>
+      <div class="wert"><span class="k">Eine Runde</span><span class="v" id="wRunde"></span></div>
+      <div class="wert"><span class="k">Schwerkraft</span><span class="v" id="wSchwer"></span></div>
+    </div>
+  </section>
+
+  <section class="karte" aria-label="Uhr im Satelliten">
+    <h2>Uhr im Satelliten – pro Tag</h2>
+    <div class="bilanz">
+      <div class="zeile"><span class="name">Schwächere Schwerkraft <small>· Uhr geht schneller</small></span><div class="balken"><i id="bGr" class="plus"></i></div><span class="zahl plus" id="zGr"></span></div>
+      <div class="zeile"><span class="name">Hohes Tempo <small>· Uhr geht langsamer</small></span><div class="balken"><i id="bSr" class="minus"></i></div><span class="zahl minus" id="zSr"></span></div>
+      <div class="zeile summe"><span class="name" id="nSum">Zusammen</span><div class="balken"><i id="bSum"></i></div><span class="zahl" id="zSum"></span></div>
+      <div class="skala" aria-hidden="true"><span>−50 µs</span><span>0</span><span>+50 µs</span></div>
+    </div>
+    <div class="fehler"><span class="k">Navi-Fehler nach einem Tag</span><span class="v" id="zFehler"></span></div>
+    <p class="meldung" id="meldung" role="status"></p>
+  </section>
+
+  <aside class="probier">
+    <h2>Probier mal</h2>
+    <ul>
+      <li>Zieh den Satelliten zur ISS: Gehen ihre Uhren vor oder nach?</li>
+      <li>Stell GPS ein: Wie weit läge dein Navi ohne Korrektur nach einem Tag daneben?</li>
+    </ul>
+  </aside>
+
+  <details class="dahinter"><summary>Was steckt dahinter?</summary><div class="in">
+    <p>Ein GPS-Empfänger misst, wie lange die Funksignale mehrerer Satelliten zu ihm brauchen. Licht legt in einer Millionstel Sekunde (1 µs) 300 m zurück – die Uhren müssen also extrem genau gehen.</p>
+    <p>Einstein sagt: Je schwächer die Schwerkraft, desto schneller vergeht die Zeit (allgemeine Relativitätstheorie). Und: Je schneller sich eine Uhr bewegt, desto langsamer vergeht ihre Zeit (spezielle Relativitätstheorie).</p>
+    <p>In 20 200 km Höhe gewinnt die Schwerkraft: Die Uhren gehen 38 µs pro Tag vor. Deshalb stellt man sie schon vor dem Start etwas langsamer ein.</p>
+    <p>Vereinfacht: Kreisbahn, kugelförmige Erde, die Uhr auf der Erde ruht (Erdrotation vernachlässigt). Echte Empfänger rechnen außerdem jeden Fehler mit mehreren Satelliten heraus – der Ortsfehler zeigt, was ohne Einsteins Korrektur passieren würde.</p>
+  </div></details>
+
+  <details class="lehrkraft"><summary>Für Lehrkräfte</summary><div class="in"><dl>
+    <dt>Zweck</dt><dd>Plakat-Simulation für den Flur (QR-Code): Zwei relativistische Effekte konkurrieren; die Bilanz hängt von der Bahnhöhe ab. Ab Klasse 5 als Phänomen erlebbar, in der Oberstufe mit Formeln nachrechenbar.</dd>
+    <dt>Modell</dt><dd>Pro Tag (86 400 s): Gewinn durch die Gravitation Δt/t = GM/c² · (1/R<sub>E</sub> − 1/r), Verlust durch die Bahngeschwindigkeit −v²/(2c²) mit v = √(GM/r). GM = 3,986 · 10<sup>14</sup> m³/s², R<sub>E</sub> = 6 371 km. Ortsfehler = |Δt| · c. Kennwerte: GPS (20 200 km) +45,7 µs, −7,2 µs, netto +38,5 µs, 11,5 km; ISS (400 km) netto −24,7 µs; Ausgleich bei r = 1,5 R<sub>E</sub>, also h ≈ 3 186 km.</dd>
+    <dt>Hinweise</dt><dd>Unter ca. 160 km Höhe ist eine Kreisbahn wegen der Atmosphäre nicht möglich (Hinweis erscheint). Der reale GPS-Oszillator läuft mit 10,229 999 995 43 MHz statt 10,23 MHz. Es werden keine Daten gespeichert oder übertragen.</dd>
+  </dl></div></details>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const fmt=(x,d=0)=>x.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}).replace(/\./g,' ');
+const vz=(x,d=1)=>(x>0.05?'+':x<-0.05?'−':'±')+fmt(Math.abs(x),d);
+
+const GM=3.986004418e14, C=299792458, RE=6371e3, TAG=86400;
+const EX=48, EY=112, S=(372-EX)/46371;      // Mittelpunkt der Erde, px pro km
+const HMAX=40000, SKALA=50;                 // µs für die halbe Balkenbreite
+let h=20200, versatz=0;
+
+function physik(hkm){
+  const r=RE+hkm*1e3;
+  const gr=GM/(C*C)*(1/RE-1/r)*TAG*1e6;     // µs pro Tag, allgemeine RT
+  const sr=-GM/(2*r*C*C)*TAG*1e6;           // µs pro Tag, spezielle RT
+  return {r,gr,sr,net:gr+sr,v:Math.sqrt(GM/r),T:2*Math.PI*Math.sqrt(r**3/GM),g:(RE/r)**2};
+}
+
+// Skala unter der Bahn
+(function(){
+  const y=212,x0=EX+44.5,xk=k=>EX+(6371+k)*S;
+  let s=`<path d="M${x0} ${y}H${xk(HMAX)}" stroke="var(--line-3)" stroke-width="1.5"/>`;
+  for(const [k,t] of [[0,'0'],[10000,''],[20000,'20 000 km'],[30000,''],[40000,'40 000']]){
+    s+=`<path d="M${xk(k)} ${y-4}V${y+4}" stroke="var(--line-3)" stroke-width="1.5"/>`;
+    if(t)s+=`<text x="${xk(k)}" y="${y+18}" text-anchor="${k===40000?'end':k===0?'start':'middle'}">${t}</text>`;
+  }
+  for(const [k,t] of [[400,'ISS'],[20200,'GPS'],[35786,'TV']]){
+    s+=`<path d="M${xk(k)} ${y-12}V${y}" stroke="var(--physik)" stroke-width="2"/><text x="${xk(k)}" y="${y-16}" text-anchor="middle" style="font-weight:600;fill:var(--physik)">${t}</text>`;
+  }
+  $('skala').innerHTML=s;
+})();
+
+function zeit(sek){
+  const min=Math.round(sek/60),hh=Math.floor(min/60),mm=min%60;
+  return hh?`${hh} h ${mm} min`:`${mm} min`;
+}
+function balken(el,wert){
+  const w=Math.min(1,Math.abs(wert)/SKALA)*50;
+  el.style.left=(wert>=0?50:50-w)+'%';el.style.width=w+'%';
+}
+
+function zeichne(){
+  const p=physik(h), rpx=(6371+h)*S, sx=EX+rpx;
+  // Bild
+  $('bahn').setAttribute('r',rpx);
+  $('sat').setAttribute('transform',`translate(${sx} ${EY})`);
+  $('griff').setAttribute('cx',sx);$('griff').setAttribute('cy',EY);
+  const L=p.v/7910*78;                              // Pfeillänge ∝ Tempo
+  $('pfeil').setAttribute('d',`M0 -8V${-8-L}`);
+  const t=$('pfeilText'),links=sx>200;                 // Beschriftung nicht über die Erde legen
+  t.setAttribute('x',links?-8:8);t.setAttribute('text-anchor',links?'end':'start');t.setAttribute('y',-8-L*0.55);t.textContent=fmt(p.v/1000,1)+' km/s';
+  // Regler und Marken
+  const r=$('hoehe');r.value=h;r.style.setProperty('--p',(100*h/HMAX)+'%');
+  $('hoeheWert').textContent=fmt(h)+' km';
+  for(const m of document.querySelectorAll('.marke'))m.setAttribute('aria-pressed',+m.dataset.h===h);
+  $('wTempo').textContent=fmt(p.v/1000,1)+' km/s';
+  $('wRunde').textContent=zeit(p.T);
+  $('wSchwer').textContent=fmt(100*p.g)+' %';
+  // Bilanz
+  balken($('bGr'),p.gr);balken($('bSr'),p.sr);balken($('bSum'),p.net);
+  $('bSum').className=p.net>=0?'plus':'minus';
+  $('zGr').textContent=vz(p.gr)+' µs';$('zSr').textContent=vz(p.sr)+' µs';
+  $('zSum').textContent=vz(p.net)+' µs';$('zSum').className='zahl '+(p.net>=0?'plus':'minus');
+  const still=Math.abs(p.net)<0.25;
+  $('nSum').textContent=still?'Zusammen: Die Uhr geht richtig':p.net>0?'Zusammen: Die Uhr geht vor':'Zusammen: Die Uhr geht nach';
+  const f=Math.abs(p.net)*1e-6*C;
+  $('zFehler').textContent=f<1000?fmt(f)+' m':fmt(f/1000,1)+' km';
+  // Meldung
+  const m=$('meldung');
+  if(h<160){m.className='meldung warn';m.textContent='So tief würde die Luft jeden Satelliten sofort abbremsen – hier nur als Gedankenexperiment.';}
+  else if(still){m.className='meldung ok';m.textContent=`Geschafft! In ${fmt(h)} km Höhe heben sich beide Effekte auf – die Uhr geht genau richtig.`;}
+  else if(p.net<0){m.className='meldung';m.textContent='Die Uhr oben geht nach: Das hohe Tempo bremst ihre Zeit stärker, als die schwache Schwerkraft sie antreibt.';}
+  else{m.className='meldung';m.textContent='Die Uhr oben geht vor: Die schwächere Schwerkraft gewinnt gegen das Tempo.';}
+}
+
+function setzeH(x){h=Math.max(0,Math.min(HMAX,Math.round(x)));zeichne();}
+$('hoehe').addEventListener('input',e=>setzeH(+e.target.value));
+for(const m of document.querySelectorAll('.marke'))m.addEventListener('click',()=>setzeH(+m.dataset.h));
+
+// Satellit ziehen
+const svg=$('bild'),griff=$('griff');
+function punkt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
+function ziehen(e){setzeH(Math.round(((punkt(e).x-EX)/S-6371)/10)*10);}
+griff.addEventListener('pointerdown',e=>{e.preventDefault();griff.setPointerCapture(e.pointerId);ziehen(e);});
+griff.addEventListener('pointermove',e=>{if(griff.hasPointerCapture(e.pointerId))ziehen(e);});
+griff.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+
+// Bahn läuft: Punkte wandern mit dem Tempo des Satelliten
+const ruhig=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let zuletzt=null;
+function lauf(jetzt){
+  if(zuletzt!==null&&!ruhig){
+    const dt=Math.min(.1,(jetzt-zuletzt)/1000);
+    versatz-=physik(h).v/1000*dt*6;            // optisch: 6 px pro (km/s · s)
+    $('bahn').setAttribute('stroke-dashoffset',(versatz%12).toFixed(2));
+  }
+  zuletzt=jetzt;requestAnimationFrame(lauf);
+}
+document.addEventListener('visibilitychange',()=>zuletzt=null);
+zeichne();requestAnimationFrame(lauf);
+</script>
+<script src="../../../assets/qr-teilen.js" defer></script>
+</body>
+</html>

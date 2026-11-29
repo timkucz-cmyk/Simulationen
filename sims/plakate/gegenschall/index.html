@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="de" class="plakat flur">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stille durch Gegenschall · Interferenz</title>
+<style>
+/* Tokens aus dem LMG-Designsystem (Werte wie in assets/lmg.css, hier eigenständig) */
+:root{
+  --surface-page:#ffffff; --surface-soft:#f6f6f4; --surface-sunken:#ecece8; --surface-ink:#1a1c1f;
+  --fg-1:#17181a; --fg-2:#3d4147; --fg-3:#646a72; --fg-4:#9097a0; --fg-5:#c2c7cd;
+  --line-1:#e4e5e3; --line-2:#cfd1cf; --line-3:#a8acaa;
+  --mathe:#B61E33; --mathe-soft:#f5e1e3; --mathe-ink:#6f0f1c;
+  --physik:#2C5282; --physik-soft:#e8eef5; --physik-line:#b9c8da; --physik-ink:#1d3a5c;
+  --ok:#3f6e3a; --ok-soft:#e7eee5; --warn:#8a6a1e; --warn-soft:#f3ecd9;
+  --hl-soft:#ede5f2; --hl-ink:#6b4a8a; --hl-line:#d6c5e0;
+  --radius-sm:4px; --radius-md:6px; --radius-lg:10px; --radius-pill:999px;
+  --shadow-1:0 1px 2px rgba(20,22,25,.04),0 1px 1px rgba(20,22,25,.03);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--surface-soft);color:var(--fg-1);
+  font-family:"Source Sans 3",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--physik);outline-offset:3px;border-radius:var(--radius-sm)}
+[hidden]{display:none!important}
+
+.brandline{height:4px;background:linear-gradient(90deg,var(--mathe) 0 50%,var(--physik) 50% 100%)}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 40px}
+@media (min-width:700px){.wrap{padding:0 32px 48px}}
+header.top{padding:12px 0 2px}
+.backlink{display:inline-flex;align-items:center;min-height:44px;font-size:.92rem;color:var(--fg-3);text-decoration:none}
+.backlink:hover{color:var(--fg-1);text-decoration:underline}
+.kicker{margin:2px 0 2px;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--physik)}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.12;margin:0;letter-spacing:-.01em}
+.frage{margin:8px 0 14px;font-size:clamp(19px,4.8vw,23px);line-height:1.3;font-weight:600;color:var(--physik-ink);text-wrap:pretty}
+
+.karte{background:var(--surface-page);border:1px solid var(--line-2);border-radius:var(--radius-lg);box-shadow:var(--shadow-1);overflow:hidden;margin:0 0 14px}
+.karte svg{display:block;width:100%;height:auto;-webkit-user-select:none;user-select:none}
+.karte svg text{font-family:inherit}
+.zieh{cursor:ew-resize;touch-action:pan-y}
+
+.regler{padding:8px 16px 2px;border-top:1px solid var(--line-1)}
+.regler .kopf{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.regler label{font-weight:600;color:var(--fg-2)}
+.regler output{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--physik-ink);white-space:nowrap}
+.regler output small{font-size:15px;font-weight:600;color:var(--fg-3)}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:var(--radius-pill);background:linear-gradient(90deg,var(--physik) 0 var(--p,50%),var(--line-2) var(--p,50%) 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-12px;border-radius:50%;background:var(--physik);border:3px solid var(--surface-page);box-shadow:0 1px 4px rgba(20,22,25,.35)}
+input[type=range]::-moz-range-track{height:8px;border-radius:var(--radius-pill);background:var(--line-2)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:var(--radius-pill);background:var(--physik)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--physik);border:3px solid var(--surface-page);box-shadow:0 1px 4px rgba(20,22,25,.35)}
+
+.pegel{padding:12px 16px 14px;border-top:1px solid var(--line-1)}
+.pegel .kopf{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+.pegel .k{font-weight:600;color:var(--fg-2)}
+.pegel .v{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pegel .v small{font-size:16px;font-weight:600;color:var(--fg-3);margin-left:6px}
+.leiste{position:relative;height:22px;background:var(--surface-soft);border:1px solid var(--line-1);border-radius:var(--radius-pill);overflow:hidden}
+.leiste i{position:absolute;left:0;top:0;bottom:0;background:var(--warn);border-radius:var(--radius-pill);transition:width 120ms ease-out}
+.leiste i.ok{background:var(--ok)}
+.marke100{position:relative;height:18px;font-size:12px;color:var(--fg-3)}
+.marke100 span{position:absolute;top:2px;transform:translateX(-50%);white-space:nowrap}
+.marke100::before{content:"";position:absolute;left:var(--m);top:-24px;height:24px;width:2px;margin-left:-1px;background:var(--fg-2)}
+
+.ton{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 16px;border-top:1px solid var(--line-1)}
+.btn{border:1px solid var(--physik);background:var(--physik);color:#fff;border-radius:var(--radius-md);padding:8px 16px;min-height:44px;cursor:pointer;font-weight:600}
+.btn:hover{background:var(--physik-ink);border-color:var(--physik-ink)}
+.btn.aus{background:var(--surface-page);color:var(--physik)}
+.ton small{color:var(--fg-3);font-size:14px;flex:1;min-width:180px}
+
+.meldung{margin:0;padding:12px 16px;border-top:1px solid var(--line-1);font-weight:600;color:var(--fg-2);min-height:50px}
+.meldung.ok{background:var(--ok-soft);color:var(--ok)}
+.meldung.warn{background:var(--warn-soft);color:var(--warn)}
+
+.probier{margin:18px 0 14px;padding:12px 16px;border-left:3px solid var(--physik);background:var(--surface-page);border-radius:0 var(--radius-md) var(--radius-md) 0}
+.probier h2{margin:0 0 2px;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--physik)}
+.probier ul{margin:0;padding-left:20px}
+.probier li{margin:4px 0}
+
+details.dahinter,details.lehrkraft{margin-top:12px;border:1px solid var(--line-2);border-radius:var(--radius-lg);background:var(--surface-page)}
+details.lehrkraft{background:var(--surface-soft)}
+details summary{cursor:pointer;padding:12px 16px;font-weight:600;color:var(--fg-2)}
+details .in{padding:0 16px 14px}
+details .in p{margin:0 0 8px;max-width:70ch}
+details.lehrkraft dl{margin:0}
+details.lehrkraft dt{font-weight:700;margin-top:8px}
+details.lehrkraft dd{margin:0;max-width:95ch}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../plakat.css">
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <a class="backlink noprint" href="../../../katalog.html?stufe=9&amp;fach=physik">← Alle Simulationen</a>
+    <p class="kicker">Alltagstechnik · Ausprobieren</p>
+    <h1>Stille durch Gegenschall</h1>
+    <p class="daten">DESTRUKTIVE INTERFERENZ</p>
+    <p class="frage">Schaffst du es, den Lärm mit einer zweiten Schallwelle auszulöschen? Mach es still!</p>
+  </header>
+
+  <section class="karte" aria-label="Wellen">
+    <svg id="bild" viewBox="0 0 400 334" role="img" aria-labelledby="bildText">
+      <title id="bildText">Oben die Störwelle, in der Mitte die Gegenwelle, unten die Summe, die man hört. Die Gegenwelle kannst du seitlich verschieben.</title>
+      <rect width="400" height="334" fill="var(--surface-page)"/>
+      <rect y="113" width="400" height="104" fill="var(--physik-soft)"/>
+      <path d="M0 113H400M0 217H400" stroke="var(--line-1)"/>
+      <path d="M0 57H400M0 165H400M0 273H400" stroke="var(--line-2)" stroke-dasharray="4 4"/>
+      <text x="10" y="20" style="font-size:14px;font-weight:700;fill:var(--warn)">Störschall (Lärm)</text>
+      <text x="10" y="132" style="font-size:14px;font-weight:700;fill:var(--physik)">Gegenschall</text>
+      <text x="390" y="132" text-anchor="end" style="font-size:13px;fill:var(--physik-ink)">← zum Verschieben ziehen →</text>
+      <text x="10" y="236" style="font-size:14px;font-weight:700;fill:var(--fg-1)">Das hörst du (Summe)</text>
+      <path id="w1" fill="none" stroke="var(--warn)" stroke-width="3" stroke-linejoin="round"/>
+      <path id="w2" fill="none" stroke="var(--physik)" stroke-width="3" stroke-linejoin="round"/>
+      <path id="w1g" fill="none" stroke="var(--warn)" stroke-width="1.5" stroke-opacity=".45"/>
+      <path id="w2g" fill="none" stroke="var(--physik)" stroke-width="1.5" stroke-opacity=".45"/>
+      <path id="w3" fill="none" stroke="var(--fg-1)" stroke-width="3.5" stroke-linejoin="round"/>
+      <rect id="zieh" class="zieh" y="113" width="400" height="104" fill="transparent" pointer-events="all"/>
+    </svg>
+    <div class="regler">
+      <div class="kopf"><label for="phase">Verschiebung</label><output id="phaseWert" for="phase"></output></div>
+      <input type="range" id="phase" min="0" max="360" step="1" value="60">
+    </div>
+    <div class="regler">
+      <div class="kopf"><label for="amp">Stärke der Gegenwelle</label><output id="ampWert" for="amp"></output></div>
+      <input type="range" id="amp" min="0" max="150" step="1" value="70">
+    </div>
+    <div class="pegel">
+      <div class="kopf"><span class="k">Lautstärke</span><span class="v" id="pegelWert"></span></div>
+      <div class="leiste" aria-hidden="true"><i id="pegelBalken"></i></div>
+      <div class="marke100" id="marke100" aria-hidden="true"><span>Lärm allein</span></div>
+    </div>
+    <div class="ton">
+      <button class="btn" id="tonKnopf" aria-pressed="false">▶ Anhören (leise)</button>
+      <small>Ein tiefer Ton (220 Hz) plus Gegenton – am besten mit Kopfhörern.</small>
+    </div>
+    <p class="meldung" id="meldung" role="status"></p>
+  </section>
+
+  <aside class="probier">
+    <h2>Probier mal</h2>
+    <ul>
+      <li>Was passiert, wenn Berg auf Berg trifft (0°)?</li>
+      <li>Mach es still – und dann verschieb nur ein kleines Stück auf 170°. Wie still ist es noch?</li>
+    </ul>
+  </aside>
+
+  <details class="dahinter"><summary>Was steckt dahinter?</summary><div class="in">
+    <p>Schall ist eine Welle aus Druckschwankungen. Treffen zwei Wellen zusammen, addieren sie sich. Trifft immer ein Berg auf ein gleich tiefes Tal, heben sie sich auf – destruktive Interferenz.</p>
+    <p>Kopfhörer mit Noise-Cancelling messen den Lärm mit einem Mikrofon und erzeugen blitzschnell genau die umgekehrte Welle.</p>
+    <p>Das klappt bei tiefen, gleichmäßigen Tönen (Brummen im Flugzeug) am besten: Ihre Wellen sind lang (100 Hz: 3,4 m), ein winziger Zeitfehler der Elektronik stört kaum. Bei hohen Tönen (3 400 Hz: 10 cm) passt die Gegenwelle schon nach Bruchteilen einer Millisekunde nicht mehr.</p>
+    <p>Vereinfacht: ein einzelner reiner Ton; „Lautstärke“ meint hier die Amplitude des Schalldrucks relativ zum Lärm allein.</p>
+  </div></details>
+
+  <details class="lehrkraft"><summary>Für Lehrkräfte</summary><div class="in"><dl>
+    <dt>Zweck</dt><dd>Plakat-Simulation für den Flur (QR-Code): Superposition und destruktive Interferenz durch Ausprobieren. Ab Klasse 7 (Schall) als Phänomen, in der Oberstufe mit Phasenverschiebung und Zeigerdarstellung.</dd>
+    <dt>Modell</dt><dd>Störwelle y<sub>1</sub> = sin(kx − ωt), Gegenwelle y<sub>2</sub> = a · sin(kx − ωt + φ). Summenamplitude A = √(1 + a² + 2a · cos φ), Pegel 20 · lg A in dB. Erfolg ab A ≤ 0,1 (−20 dB). Bei a = 1 und φ = 170° bleibt A = 2 sin 5° ≈ 0,17 (−15 dB). Der Ton (Web Audio, 220 Hz) entsteht aus einem Oszillator mit verzögerter Kopie (Verzögerung φ/360 · T); die Addition passiert also schon im Signal, nicht im Raum.</dd>
+    <dt>Hinweise</dt><dd>Ton erst nach Antippen, leise, stoppt beim Verlassen der Seite. Handylautsprecher geben 220 Hz nur schwach wieder. Es werden keine Daten gespeichert oder übertragen.</dd>
+  </dl></div></details>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const fmt=(x,d=0)=>x.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const LAMBDA=200,SKALA=20,AMAX=2.5,F_TON=220;     // px pro Welle, px pro Amplitude 1, Summe max., Tonfrequenz
+const MITTE=[57,165,273];
+let phi=60,a=0.7,t=0;
+
+function welle(y0,amp,ph,dx=0){
+  let d='';
+  for(let x=0;x<=400;x+=4){
+    const y=y0-amp*SKALA*Math.sin(2*Math.PI*(x-dx)/LAMBDA-t+ph);
+    d+=(x?'L':'M')+x+' '+y.toFixed(1);
+  }
+  return d;
+}
+const summe=()=>Math.sqrt(Math.max(0,1+a*a+2*a*Math.cos(phi*Math.PI/180)));
+
+function zeichne(){
+  const ph=phi*Math.PI/180,A=summe();
+  $('w1').setAttribute('d',welle(MITTE[0],1,0));
+  $('w2').setAttribute('d',welle(MITTE[1],a,ph));
+  // Summe: blasse Einzelwellen dahinter, kräftige Summenwelle darüber
+  $('w1g').setAttribute('d',welle(MITTE[2],1,0));
+  $('w2g').setAttribute('d',welle(MITTE[2],a,ph));
+  let d='';
+  for(let x=0;x<=400;x+=4){
+    const u=2*Math.PI*x/LAMBDA-t,y=MITTE[2]-SKALA*(Math.sin(u)+a*Math.sin(u+ph));
+    d+=(x?'L':'M')+x+' '+y.toFixed(1);
+  }
+  $('w3').setAttribute('d',d);
+}
+function anzeigen(){
+  const A=summe(),still=A<=0.1;
+  const rp=$('phase');rp.value=phi;rp.style.setProperty('--p',(100*phi/360)+'%');
+  const ra=$('amp');ra.value=Math.round(a*100);ra.style.setProperty('--p',(100*a/1.5)+'%');
+  const zusatz=phi===180?' (halbe Welle)':phi===0||phi===360?' (Berg auf Berg)':'';
+  $('phaseWert').innerHTML=fmt(phi)+'°'+(zusatz?`<small>${zusatz}</small>`:'');
+  $('ampWert').textContent=fmt(a*100)+' %';
+  const db=A<1e-3?null:20*Math.log10(A);
+  $('pegelWert').innerHTML=fmt(100*A)+' %'+`<small>${db===null?'lautlos':(db>0.05?'+':db<-0.05?'−':'±')+fmt(Math.abs(db),1)+' dB'}</small>`;
+  const b=$('pegelBalken');b.style.width=(100*A/AMAX)+'%';b.className=still?'ok':'';
+  const m=$('meldung');
+  if(still){m.className='meldung ok';m.textContent='Still! Berg trifft auf gleich tiefes Tal – die Wellen löschen sich aus.';}
+  else if(A>=1.9){m.className='meldung warn';m.textContent='Viel lauter! Berg trifft auf Berg – die Wellen verstärken sich.';}
+  else if(A<0.35){m.className='meldung';m.textContent='Fast still! Jetzt noch fein einstellen.';}
+  else{m.className='meldung';m.textContent='Noch zu hören. Verschiebe die Gegenwelle, bis Berg auf Tal trifft.';}
+  ton();
+}
+const m100=$('marke100');m100.style.setProperty('--m',(100/AMAX)+'%');m100.firstElementChild.style.left=(100/AMAX)+'%';
+
+$('phase').addEventListener('input',e=>{phi=+e.target.value;anzeigen();zeichne();});
+$('amp').addEventListener('input',e=>{a=e.target.value/100;anzeigen();zeichne();});
+
+// Gegenwelle seitlich ziehen (senkrecht bleibt Scrollen möglich)
+const svg=$('bild'),zieh=$('zieh');let start=null;
+const svgX=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse()).x;};
+zieh.addEventListener('pointerdown',e=>{start={x:svgX(e),phi};zieh.setPointerCapture(e.pointerId);});
+zieh.addEventListener('pointermove',e=>{if(!start)return;
+  let p=Math.round(start.phi-(svgX(e)-start.x)/LAMBDA*360);p=((p%360)+360)%360;
+  if(p!==phi){phi=p;anzeigen();zeichne();}});
+const ende=()=>start=null;
+zieh.addEventListener('pointerup',ende);zieh.addEventListener('pointercancel',ende);
+
+// Ton über Web Audio: ein Oszillator, Gegenton als verzögerte Kopie
+let ctx=null,knoten=null;
+function tonAn(){
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  ctx=ctx||new AC();ctx.resume();
+  const osc=ctx.createOscillator(),g1=ctx.createGain(),verz=ctx.createDelay(0.05),g2=ctx.createGain(),master=ctx.createGain();
+  osc.type='sine';osc.frequency.value=F_TON;
+  master.gain.value=0;master.gain.setTargetAtTime(0.12,ctx.currentTime,0.05);
+  osc.connect(g1).connect(master);osc.connect(verz).connect(g2).connect(master);master.connect(ctx.destination);
+  knoten={osc,g2,verz,master,d:null};osc.start();ton();
+  $('tonKnopf').textContent='■ Ton aus';$('tonKnopf').classList.add('aus');$('tonKnopf').setAttribute('aria-pressed','true');
+}
+function tonAus(){
+  if(!knoten)return;
+  const k=knoten,jetzt=ctx.currentTime;knoten=null;
+  k.master.gain.setTargetAtTime(0,jetzt,0.03);k.osc.stop(jetzt+0.25);
+  $('tonKnopf').textContent='▶ Anhören (leise)';$('tonKnopf').classList.remove('aus');$('tonKnopf').setAttribute('aria-pressed','false');
+}
+function ton(){
+  if(!knoten)return;
+  const jetzt=ctx.currentTime,T=1/F_TON,d=(phi%360)/360*T;
+  if(knoten.d===null||Math.abs(d-knoten.d)>T/2)knoten.verz.delayTime.setValueAtTime(d,jetzt);
+  else knoten.verz.delayTime.setTargetAtTime(d,jetzt,0.02);
+  knoten.d=d;knoten.g2.gain.setTargetAtTime(a,jetzt,0.02);
+}
+$('tonKnopf').onclick=()=>knoten?tonAus():tonAn();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)tonAus();zuletzt=null;});
+addEventListener('pagehide',tonAus);
+
+// Wellen laufen (bei „Bewegung reduzieren“ stehen sie still)
+const ruhig=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let zuletzt=null;
+function lauf(jetzt){
+  if(zuletzt!==null&&!ruhig){t+=Math.min(.1,(jetzt-zuletzt)/1000)*2*Math.PI*0.5;zeichne();}
+  zuletzt=jetzt;requestAnimationFrame(lauf);
+}
+anzeigen();zeichne();requestAnimationFrame(lauf);
+</script>
+<script src="../../../assets/qr-teilen.js" defer></script>
+</body>
+</html>

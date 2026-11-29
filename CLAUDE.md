@@ -8,6 +8,9 @@ Mathe-/Physikunterricht am LMG Uetersen. Kein Build, keine Frameworks.
 - Design: ausschließlich Tokens aus `assets/lmg.css` (LMG-Designsystem). Keine neuen Farben.
   Ausnahme (Tim, 06.10.2026): Teilflächen im Flächenmodell (Mathe) in den Skriptfarben
   grün `#BCD684`, blau `#72BFE1`, rot `#EE705D`, orange `#FAC075` (Vorlage: `sims/mathe/binomische-formeln`).
+  Ausnahme (Tim, 29.11.2026): Simulationen zu den Wissensplakaten in `sims/plakate/` im dunklen
+  Plakat-Look (Variante S1) über das gemeinsame `sims/plakate/plakat.css` – Akzent Orange `#FFC08A` (Flur),
+  Hellblau `#8FC1F0` (Kursräume), Titel in Barlow-Versalien; auch für iPads optimiert.
 - Lehrernotiz: zugeklappter Block „Für Lehrkräfte“ (`details.lehrkraft`) unten auf der
   Startseite der Simulation – Zweck, Vorwissen, Ablauf mit Zeiten, Hinweise.
 - Auswahlseite und ihre Regeln: `AUSWAHLSEITE.md`. Änderungen an Startseite oder Katalog

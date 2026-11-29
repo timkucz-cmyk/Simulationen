@@ -1,0 +1,131 @@
+/* =========================================================
+   Plakat-Look für die Simulationen zu den Wissensplakaten
+   (Tim, 29.11.2026: Variante S1 „dunkel wie das Plakat“, auch für iPads optimiert)
+
+   Ausnahme von der Repo-Regel „nur lmg.css-Tokens“: gilt nur für sims/plakate/.
+   Einbau: nach dem eigenen <style> der Simulation
+     <link rel="stylesheet" href="../plakat.css">
+   und <html class="plakat flur"> (Akzent Orange) bzw. <html class="plakat kursraum"> (Akzent Hellblau).
+   Die Simulationen zeichnen mit den LMG-Tokennamen; hier werden die Werte dunkel umgesetzt,
+   damit SVG und Canvas automatisch mitziehen.
+   Kopfbild optional: <header class="top" style="background-image:url(bild.jpg)"> plus <p class="bildnachweis">.
+   ========================================================= */
+
+html.plakat{
+  --a:#8FC1F0; --a-ink:#C4E0FA; --a-soft:#132232; --a-line:#3D5B78;
+  --surface-page:#10141B; --surface-soft:#07090D; --surface-sunken:#1A2029; --surface-ink:#000000;
+  --fg-1:#FFFFFF; --fg-2:#D5DAE2; --fg-3:#9AA3B2; --fg-4:#6E7785; --fg-5:#4A515C;
+  --line-1:#222933; --line-2:#333B47; --line-3:#5A6472;
+  --physik:var(--a); --physik-ink:var(--a-ink); --physik-soft:var(--a-soft); --physik-line:var(--a-line);
+  --accent:var(--a); --accent-ink:var(--a-ink); --accent-soft:var(--a-soft); --accent-line:var(--a-line);
+  --mathe:#FF7A6B; --mathe-soft:#2D1614; --mathe-line:#6B3029; --mathe-ink:#FFB4AB;
+  --ok:#7FD08A; --ok-soft:#12261A; --warn:#F2C94C; --warn-soft:#2A2310;
+  --hl-soft:#231B30; --hl-ink:#C9A8F0; --hl-line:#4A3A60;
+  --radius-sm:2px; --radius-md:0px; --radius-lg:0px; --radius-pill:2px;
+  --shadow-1:none; --shadow-2:none; --shadow-3:none;
+  --titel:"Barlow","Bahnschrift","Arial Narrow",system-ui,sans-serif;
+  color-scheme:dark;
+  background:#07090D;
+}
+html.plakat.flur{--a:#FFC08A; --a-ink:#FFDDBF; --a-soft:#2A1E14; --a-line:#7A5A3E}
+
+html.plakat body{background:#07090D;color:var(--fg-1);font-size:17px}
+@media (min-width:768px){html.plakat body{font-size:18px}}
+html.plakat .brandline{display:none}
+html.plakat :focus-visible{outline-color:var(--a)}
+html.plakat a{color:var(--a-ink)}
+
+/* ---------- Seite: Handy einspaltig, iPad breit ---------- */
+html.plakat main.wrap{max-width:1180px;padding:0 16px 48px}
+@media (min-width:768px){html.plakat main.wrap{padding:0 32px 56px}}
+
+/* ---------- Kopf wie das Plakat ---------- */
+html.plakat header.top{
+  position:relative;isolation:isolate;
+  margin:0 calc(50% - 50vw) 18px;padding:18px max(26px,calc(50vw - 560px)) 26px;
+  min-height:min(300px,46vh);display:flex;flex-direction:column;justify-content:flex-end;
+  background-color:#000;background-size:cover;background-position:center;background-repeat:no-repeat;color:#fff;
+}
+@media (min-width:768px){html.plakat header.top{min-height:min(380px,44vh);padding-bottom:34px}}
+html.plakat header.top::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:
+    linear-gradient(to bottom,rgba(0,0,0,.75) 0%,rgba(0,0,0,.45) 30%,rgba(0,0,0,.62) 65%,#07090D 100%),
+    linear-gradient(to right,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 75%),
+    radial-gradient(120% 90% at 85% 15%,color-mix(in srgb,var(--a) 22%,transparent) 0%,transparent 60%);
+}
+html.plakat header.top::after{
+  content:"";position:absolute;left:10px;top:10px;right:10px;bottom:-1px;z-index:-1;
+  border:1px solid rgba(255,255,255,.7);border-bottom:0;pointer-events:none;
+}
+@media (min-width:768px){html.plakat header.top::after{left:16px;top:16px;right:16px}}
+html.plakat .qr-zeile,html.plakat header.top>.backlink{position:absolute;top:22px;left:max(26px,calc(50vw - 560px));right:max(26px,calc(50vw - 560px));margin:0}
+html.plakat .qr-zeile>.backlink{position:static}
+@media (min-width:768px){html.plakat .qr-zeile,html.plakat header.top>.backlink{top:30px}}
+html.plakat .backlink{display:inline-flex;align-items:center;min-height:44px;margin:0;
+  font-family:var(--titel);font-weight:600;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.88);text-decoration:none}
+html.plakat .backlink:hover{color:#fff;text-decoration:underline}
+html.plakat .qr-knopf{background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:0;
+  font-family:var(--titel);letter-spacing:.06em;text-transform:uppercase;font-size:14px}
+html.plakat .qr-knopf:hover{background:rgba(255,255,255,.12)}
+html.plakat .qr-knopf svg{background:#fff;padding:2px}
+
+html.plakat .kicker{margin:64px 0 8px;font-family:var(--titel);font-weight:600;font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:#fff}
+@media (min-width:768px){html.plakat .kicker{letter-spacing:.32em}}
+html.plakat header.top h1{margin:0;font-family:var(--titel);font-weight:800;text-transform:uppercase;
+  font-size:clamp(40px,10.5vw,84px);line-height:.92;letter-spacing:-.005em;color:#fff;max-width:14ch;text-wrap:balance;hyphens:manual;overflow-wrap:break-word}
+html.plakat .daten{margin:12px 0 0;font-family:var(--titel);font-weight:600;font-size:clamp(13px,2.4vw,17px);letter-spacing:.1em;color:var(--a)}
+html.plakat .frage{margin:16px 0 0;max-width:34ch;font-family:inherit;font-size:clamp(19px,3vw,25px);line-height:1.3;font-weight:700;color:#fff}
+html.plakat .bildnachweis{position:absolute;right:max(26px,calc(50vw - 560px));bottom:8px;margin:0;font-size:11px;color:rgba(255,255,255,.55)}
+
+/* ---------- Flächen: eckig, dünne Linien ---------- */
+html.plakat .karte,html.plakat .card{background:var(--surface-page);border:1px solid var(--line-2);border-radius:0;box-shadow:none}
+html.plakat .karte h2,html.plakat .probier h2,html.plakat .dahinter summary,html.plakat details.lehrkraft summary{
+  font-family:var(--titel);font-weight:600;letter-spacing:.2em;text-transform:uppercase;font-size:13px;color:var(--fg-3)}
+html.plakat .regler label,html.plakat .rg-kopf label,html.plakat .rg-kopf>span:first-child,html.plakat .wert .k,html.plakat .k{
+  font-family:var(--titel);font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:13px;color:var(--fg-3)}
+html.plakat output,html.plakat .wert .v,html.plakat .zahl,html.plakat .hud b,html.plakat .v{font-family:var(--titel);font-variant-numeric:tabular-nums}
+html.plakat .regler output,html.plakat .rg-kopf output{font-size:28px;font-weight:700;color:var(--fg-1)}
+
+/* Regler: Akzentfarbe, großer Daumen für Finger */
+html.plakat input[type=range]{height:48px}
+html.plakat input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:0;
+  background:linear-gradient(90deg,var(--a) 0 var(--p,50%),var(--line-2) var(--p,50%) 100%)}
+html.plakat input[type=range]::-webkit-slider-thumb{width:30px;height:30px;margin-top:-12px;background:var(--a);
+  border:0;box-shadow:0 0 0 6px color-mix(in srgb,var(--a) 28%,transparent)}
+html.plakat input[type=range]::-moz-range-track{height:6px;border-radius:0;background:var(--line-2)}
+html.plakat input[type=range]::-moz-range-progress{height:6px;border-radius:0;background:var(--a)}
+html.plakat input[type=range]::-moz-range-thumb{width:28px;height:28px;background:var(--a);border:0;box-shadow:0 0 0 6px color-mix(in srgb,var(--a) 28%,transparent)}
+
+/* Knöpfe: Umriss, gewählt = Akzentfläche mit dunkler Schrift */
+html.plakat .marke,html.plakat .btn,html.plakat .seg button,html.plakat .schalter button,html.plakat .knoepfe button,html.plakat button.ton{
+  border-radius:0;font-family:var(--titel);font-weight:700;letter-spacing:.06em;min-height:44px}
+html.plakat .marke,html.plakat .btn{background:transparent;border:1px solid var(--line-3);color:var(--fg-2)}
+html.plakat .marke:hover,html.plakat .btn:hover{border-color:var(--a);color:var(--a)}
+html.plakat .seg{border-radius:0;background:transparent;border-color:var(--line-3)}
+html.plakat [aria-pressed="true"],html.plakat .btn.an,html.plakat .btn[aria-pressed="true"]{background:var(--a)!important;border-color:var(--a)!important;color:#07090D!important}
+html.plakat [aria-pressed="true"] small{color:#07090D!important;opacity:.75}
+
+/* Meldungen */
+html.plakat .meldung{border-radius:0;border-left:3px solid var(--a);background:var(--a-soft);color:var(--fg-1)}
+html.plakat .meldung.ok{border-left-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+html.plakat .meldung.warn{border-left-color:var(--warn);background:var(--warn-soft);color:var(--warn)}
+
+/* Probier mal + aufklappbare Blöcke */
+html.plakat .probier{background:transparent;border-left:3px solid var(--a);border-radius:0;padding:4px 0 4px 16px}
+html.plakat .probier h2{color:var(--a)}
+html.plakat .probier li{background:transparent;border:0;border-radius:0;padding:4px 0}
+html.plakat details.dahinter,html.plakat details.lehrkraft{background:transparent;border:1px solid var(--line-2);border-radius:0}
+html.plakat details summary{min-height:48px;display:flex;align-items:center;color:var(--fg-2)}
+html.plakat details.lehrkraft{opacity:.85}
+
+/* ---------- iPad: Inhalt zweispaltig, wo die Simulation untereinander gestapelt ist ---------- */
+@media (min-width:960px){
+  html.plakat main.wrap.zwei{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 20px;align-items:start}
+  html.plakat main.wrap.zwei>*{grid-column:1/-1}
+  html.plakat main.wrap.zwei>.karte{grid-column:auto;margin-bottom:16px}
+  html.plakat .stage{grid-template-columns:minmax(0,1fr) 380px;gap:16px}
+}
+@media (min-width:1180px){html.plakat .stage{grid-template-columns:minmax(0,1fr) 420px}}
+
+@media print{html.plakat,html.plakat body{background:#fff;color:#000}}
