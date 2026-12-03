@@ -1,0 +1,1388 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zufallsgenerator</title>
+<style>
+  :root{
+    --bg:#f4f5f7; --card:#ffffff; --text:#1f2430; --muted:#6b7280;
+    --accent:#3b6fd6; --accent-dark:#2952a8; --accent-text:#2952a8;
+    --good:#2ea36b; --bad:#d64545; --border:#e2e5eb;
+    --chip-selected-bg:#eaf0fb; --placeholder-bg:#dfe3e9; --btn-disabled-bg:#b7c3dc; --bad-bg:#fdeeee;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#15171d; --card:#1d2028; --text:#e8eaf0; --muted:#9aa1b2;
+      --accent:#4d7fe0; --accent-dark:#6d97e8; --accent-text:#8fb0f2;
+      --good:#3fbf85; --bad:#e2685f; --border:#2b2f3b;
+      --chip-selected-bg:#22283a; --placeholder-bg:#2c3140; --btn-disabled-bg:#333a4d; --bad-bg:#3a2226;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#15171d; --card:#1d2028; --text:#e8eaf0; --muted:#9aa1b2;
+    --accent:#4d7fe0; --accent-dark:#6d97e8; --accent-text:#8fb0f2;
+    --good:#3fbf85; --bad:#e2685f; --border:#2b2f3b;
+    --chip-selected-bg:#22283a; --placeholder-bg:#2c3140; --btn-disabled-bg:#333a4d; --bad-bg:#3a2226;
+  }
+  :root[data-theme="light"]{
+    --bg:#f4f5f7; --card:#ffffff; --text:#1f2430; --muted:#6b7280;
+    --accent:#3b6fd6; --accent-dark:#2952a8; --accent-text:#2952a8;
+    --good:#2ea36b; --bad:#d64545; --border:#e2e5eb;
+    --chip-selected-bg:#eaf0fb; --placeholder-bg:#dfe3e9; --btn-disabled-bg:#b7c3dc; --bad-bg:#fdeeee;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+    background:var(--bg); color:var(--text);
+  }
+  header{
+    padding:18px 24px; background:var(--card); border-bottom:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  header h1{font-size:18px; margin:0;}
+  header a{color:var(--muted); font-size:14px; text-decoration:none;}
+  header a:hover{color:var(--text);}
+  main{max-width:920px; margin:0 auto; padding:24px;}
+  .card{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px; margin-bottom:16px;}
+  h2{font-size:16px; margin:0 0 12px;}
+  .muted{color:var(--muted); font-size:14px;}
+  button.primary{
+    background:var(--accent); color:white; border:none; border-radius:8px;
+    padding:10px 18px; font-size:15px; cursor:pointer;
+  }
+  button.primary:hover{background:var(--accent-dark);}
+  button.primary:disabled{background:var(--btn-disabled-bg); cursor:not-allowed;}
+  button.secondary{
+    background:white; color:var(--text); border:1px solid var(--border); border-radius:8px;
+    padding:10px 18px; font-size:15px; cursor:pointer;
+  }
+  button.secondary:hover{border-color:var(--accent);}
+  button.secondary:disabled{opacity:.4; cursor:not-allowed;}
+  .class-grid{display:flex; flex-wrap:wrap; gap:10px;}
+  .class-chip{
+    border:1px solid var(--border); border-radius:8px; padding:10px 14px; cursor:pointer;
+    display:flex; align-items:center; gap:8px; font-size:14px; user-select:none;
+  }
+  .class-chip.selected{border-color:var(--accent); background:var(--chip-selected-bg);}
+  .class-chip.empty{opacity:.45; cursor:not-allowed;}
+  .class-chip input{pointer-events:none;}
+  .hint{font-size:13px; color:var(--muted); margin-top:6px;}
+
+  .seg{display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden;}
+  .seg-btn{
+    background:var(--card); color:var(--text); border:none; padding:9px 14px; font-size:14px;
+    cursor:pointer; white-space:nowrap;
+  }
+  .seg-btn:not(:last-child){border-right:1px solid var(--border);}
+  .seg-btn.active{background:var(--accent); color:white;}
+
+  .draw-box{text-align:center; padding:20px 0;}
+  .draw-name{font-size:30px; font-weight:600; margin-bottom:4px;}
+  .draw-class{color:var(--muted); font-size:14px; margin-bottom:18px;}
+  .draw-progress{font-size:13px; color:var(--muted); margin-top:10px;}
+  .draw-actions{display:flex; justify-content:center; gap:10px; margin-top:16px;}
+  .draw-option{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    margin-top:16px; font-size:14px; color:var(--muted); user-select:none;
+  }
+  .draw-option input{width:16px; height:16px;}
+
+  .group-row{display:flex; align-items:center; gap:14px; flex-wrap:wrap;}
+  .group-row input[type=number]{width:70px; padding:6px 8px; font-size:15px; border:1px solid var(--border); border-radius:6px; background:var(--card); color:var(--text);}
+  .groups-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; margin-top:18px;}
+  .group-card{border:1px solid var(--border); border-radius:10px; padding:12px;}
+  .group-card h3{margin:0 0 8px; font-size:14px; color:var(--accent-text);}
+  .group-card ul{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; min-height:8px;}
+  .group-card li{
+    display:flex; align-items:center; gap:8px; font-size:14px; padding:4px; border-radius:6px;
+    cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+  }
+  .group-card li.dragging-source{opacity:.35;}
+  .group-card li.drag-over{outline:2px dashed var(--accent); outline-offset:-2px;}
+  .group-card img, .group-card .ph, .drag-ghost img, .drag-ghost .ph{
+    width:26px; height:26px; border-radius:50%; object-fit:cover; background:var(--placeholder-bg); flex:none;
+    -webkit-user-drag:none;
+  }
+  .drag-ghost{
+    position:fixed; z-index:1000; pointer-events:none; opacity:.92;
+    display:flex; align-items:center; gap:8px; font-size:14px; padding:4px 10px;
+    background:var(--card); border:1px solid var(--border); border-radius:8px;
+    box-shadow:0 8px 20px rgba(0,0,0,.25);
+  }
+
+  .jig-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;}
+  .jig-row label{display:flex; align-items:center; gap:8px; font-size:14px;}
+  #jigTopics{
+    width:100%; min-height:110px; padding:8px 10px; font-size:14px; font-family:inherit;
+    border:1px solid var(--border); border-radius:8px; background:var(--card); color:var(--text);
+    resize:vertical; margin-bottom:12px;
+  }
+  #jigSeed{width:120px; padding:6px 8px; font-size:14px; border:1px solid var(--border); border-radius:6px; background:var(--card); color:var(--text);}
+  .jig-warning{color:var(--bad);}
+  #jigAbsentBox h3{font-size:14px; margin:14px 0 8px; color:var(--muted); font-weight:600;}
+  .jig-view-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:16px 0;}
+  .jig-cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px;}
+  .jig-card{border:1px solid var(--border); border-radius:10px; padding:14px;}
+  .jig-card h3{margin:0 0 8px; font-size:14px; color:var(--accent-text);}
+  .jig-card.jig-violation{border-color:var(--bad); background:var(--bad-bg);}
+  .jig-count{font-size:22px; font-weight:700; margin-bottom:6px;}
+  .jig-names{font-size:14px; color:var(--text);}
+  .jig-row-line{font-size:14px; padding:3px 0; border-bottom:1px solid var(--border);}
+  .jig-row-line:last-child{border-bottom:none;}
+  .jig-row-line.jig-missing{color:var(--muted); font-style:italic;}
+  .jig-late-row{display:flex; gap:10px; align-items:center; margin:12px 0; flex-wrap:wrap;}
+  .jig-late-row select{padding:6px 8px; font-size:14px; border:1px solid var(--border); border-radius:6px; background:var(--card); color:var(--text);}
+  #jigEditDetails{margin-top:18px;}
+  #jigEditDetails summary{cursor:pointer; font-size:14px; color:var(--accent-text); margin-bottom:10px;}
+  .jig-edit-list{display:flex; flex-direction:column; gap:8px;}
+  .jig-edit-row{display:flex; align-items:center; gap:8px; font-size:14px; flex-wrap:wrap;}
+  .jig-edit-row select{padding:5px 6px; font-size:13px; border:1px solid var(--border); border-radius:6px; background:var(--card); color:var(--text);}
+
+  .jig-projection{
+    position:fixed; inset:0; background:var(--bg); z-index:2000;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; padding:40px; gap:24px;
+  }
+  .jig-proj-close{
+    position:absolute; top:20px; right:20px; background:none; border:none; color:var(--muted);
+    font-size:28px; cursor:pointer; line-height:1;
+  }
+  .jig-proj-close:hover{color:var(--text);}
+  .jig-proj-toolbar{position:absolute; top:20px; left:20px;}
+  .jig-proj-grid{
+    width:100%; height:100%; overflow-y:auto; box-sizing:border-box;
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:24px;
+    padding:90px 24px 24px; align-content:start;
+  }
+  .jig-proj-grid .jig-card{padding:20px;}
+  .jig-proj-grid .jig-card h3{font-size:clamp(18px,2.3vw,32px); margin:0 0 12px; color:var(--accent-text);}
+  .jig-proj-grid .jig-count{font-size:clamp(16px,1.8vw,24px);}
+  .jig-proj-grid .jig-row-line{font-size:clamp(14px,1.5vw,20px); padding:6px 0;}
+  .jig-proj-people{display:flex; flex-wrap:wrap; gap:14px; justify-content:center; margin-top:10px;}
+  .jig-proj-person{display:flex; flex-direction:column; align-items:center; gap:6px; width:90px;}
+  .jig-proj-person img, .jig-proj-person .ph{
+    width:64px; height:64px; border-radius:50%; object-fit:cover; background:var(--placeholder-bg);
+  }
+  .jig-proj-person span{font-size:clamp(13px,1.2vw,18px); text-align:center;}
+  .jig-topic-label{font-weight:600; margin-right:8px;}
+  .jig-proj-person-inline{display:inline-flex; align-items:center; gap:6px; margin:2px 12px 2px 0;}
+  .jig-proj-person-inline img, .jig-proj-person-inline .ph{
+    width:28px; height:28px; border-radius:50%; object-fit:cover; background:var(--placeholder-bg);
+  }
+
+  @media (max-width:600px){
+    header{padding:14px 16px;}
+    header h1{font-size:16px;}
+    main{padding:14px;}
+    .card{padding:14px;}
+    button.primary, button.secondary{width:100%; padding:12px 16px; font-size:16px;}
+    .group-row .seg{width:100%;}
+    .group-row .seg-btn{flex:1;}
+    .group-row input[type=number]{flex:1; font-size:16px;}
+    .group-row button.primary{width:auto; flex:none;}
+    .draw-actions{flex-direction:column;}
+    .draw-name{font-size:26px;}
+    .groups-grid{grid-template-columns:1fr;}
+    .jig-row{flex-direction:column; align-items:stretch;}
+    .jig-row .seg{width:100%;}
+    .jig-row .seg-btn{flex:1;}
+    #jigSeed{width:100%;}
+    .jig-cards{grid-template-columns:1fr;}
+    .jig-view-row{flex-direction:column; align-items:stretch;}
+    .jig-late-row{flex-direction:column; align-items:stretch;}
+    .jig-late-row select{width:100%;}
+    .jig-edit-row{flex-direction:column; align-items:stretch;}
+    .jig-proj-grid{grid-template-columns:1fr; padding:70px 14px 14px;}
+  }
+
+  @media print {
+    body > *:not(#jigPrintRoot){display:none !important;}
+    #jigPrintRoot{display:block !important; color:#000; background:#fff;}
+    #jigPrintRoot h2{margin-top:20px;}
+    #jigPrintRoot .jig-cards{display:block !important;}
+    #jigPrintRoot .jig-card{border:1px solid #999; border-radius:0; padding:10px; margin-bottom:10px; break-inside:avoid;}
+  }
+
+  .zip-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎲 Zufallsgenerator</h1>
+  <a href="trainer.html">→ Namen-Trainer</a>
+</header>
+
+<main>
+
+  <div class="card">
+    <h2>1. Klassenordner auswählen</h2>
+    <p class="muted">Wähle den Ordner <code>classes</code> aus diesem Projekt aus. Neue Klassen oder geänderte Schülerlisten (<code>students.json</code>) werden bei jedem Öffnen automatisch neu eingelesen.</p>
+    <button class="primary" id="pickFolderBtn">📁 Ordner "classes" auswählen</button>
+    <input type="file" id="folderInput" webkitdirectory style="display:none">
+      <div class="zip-row">
+        <button id="pickZipBtn">🗂 Klassen-ZIP wählen (iPad/iPhone)</button>
+        <button id="zipForgetBtn" style="display:none">Vom Gerät löschen</button>
+        <input type="file" id="zipInput" accept=".zip,application/zip" style="display:none">
+      </div>
+      <p class="hint" id="zipStatus">Am Tablet oder Handy: <code>classes.zip</code> aus OneDrive wählen (Schule › 2627 › Namenstrainer). Bleibt danach auf dem Gerät gespeichert.</p>
+    <p class="hint" id="folderStatus"></p>
+  </div>
+
+  <div class="card" id="classesCard" style="display:none">
+    <h2>2. Klasse(n) auswählen</h2>
+    <div class="class-grid" id="classGrid"></div>
+    <p class="hint" id="rosterStatus"></p>
+  </div>
+
+  <div class="card" id="drawCard" style="display:none">
+    <h2>3. Zufälliger Schüler</h2>
+    <div class="draw-box">
+      <div id="drawResult"></div>
+      <div class="draw-actions">
+        <button class="primary" id="drawBtn">🎲 Schüler ziehen</button>
+        <button class="secondary" id="drawResetBtn">↺ Zurücksetzen</button>
+      </div>
+      <label class="draw-option">
+        <input type="checkbox" id="noRepeatCheckbox" checked>
+        ohne Wiederholung, bis alle dran waren
+      </label>
+      <div class="draw-progress" id="drawProgress"></div>
+    </div>
+  </div>
+
+  <div class="card" id="groupCard" style="display:none">
+    <h2>4. Gruppen auslosen</h2>
+    <div class="group-row">
+      <div class="seg" id="groupModeSeg">
+        <button type="button" class="seg-btn active" data-mode="size">Gruppengröße</button>
+        <button type="button" class="seg-btn" data-mode="count">Anzahl Gruppen</button>
+      </div>
+      <input type="number" id="groupNumber" min="2" value="4" aria-label="Wert">
+      <button class="primary" id="groupBtn">🎲 Gruppen auslosen</button>
+    </div>
+    <p class="hint" id="groupHint"></p>
+    <p class="hint" id="groupGenderHint"></p>
+    <p class="hint">Tipp: Schüler antippen und auf eine andere Position ziehen, um zu tauschen.</p>
+    <div class="groups-grid" id="groupsGrid"></div>
+  </div>
+
+  <div class="card" id="jigsawCard" style="display:none">
+    <h2>5. Gruppenpuzzle</h2>
+
+    <div class="jig-row">
+      <label>Anzahl Teilthemen (k)
+        <input type="number" id="jigK" min="2" max="8" value="5" style="width:60px">
+      </label>
+    </div>
+
+    <div class="jig-row" style="display:block">
+      <label for="jigTopics">Themennamen (eine Zeile je Thema)</label>
+    </div>
+    <textarea id="jigTopics" placeholder="Thema 1&#10;Thema 2&#10;…"></textarea>
+
+    <div class="jig-row">
+      <div class="seg" id="jigRestSeg">
+        <button type="button" class="seg-btn active" data-mode="double">Thema doppelt besetzen</button>
+        <button type="button" class="seg-btn" data-mode="smaller">kleinere Stammgruppe zulassen</button>
+      </div>
+    </div>
+
+    <div class="jig-row">
+      <label>Seed <input type="text" id="jigSeed" placeholder="leer = zufällig" inputmode="numeric"></label>
+      <button class="primary" id="jigDrawBtn">🧩 Gruppenpuzzle auslosen</button>
+    </div>
+    <p class="hint" id="jigSeedInfo"></p>
+    <div id="jigWarnings"></div>
+
+    <div id="jigAbsentBox">
+      <h3>Abwesend (wird bei der Auslosung nicht berücksichtigt)</h3>
+      <div class="class-grid" id="jigAbsentGrid"></div>
+    </div>
+
+    <div id="jigResultBox" style="display:none">
+      <div class="jig-view-row">
+        <div class="seg" id="jigViewSeg">
+          <button type="button" class="seg-btn active" data-view="experts">Expertengruppen</button>
+          <button type="button" class="seg-btn" data-view="home">Stammgruppen</button>
+        </div>
+        <button class="secondary" id="jigFullscreenBtn">⛶ Projektion</button>
+        <button class="secondary" id="jigPrintBtn">🖨️ Drucken</button>
+      </div>
+
+      <div class="jig-late-row" id="jigLateRow" style="display:none">
+        <select id="jigLateSelect"></select>
+        <button class="secondary" id="jigLateBtn">+ Person nachtragen</button>
+      </div>
+
+      <div id="jigExpertsView" class="jig-cards"></div>
+      <div id="jigHomeView" class="jig-cards" style="display:none"></div>
+
+      <details id="jigEditDetails">
+        <summary>Einzelne Zuordnung ändern</summary>
+        <div id="jigEditList" class="jig-edit-list"></div>
+      </details>
+    </div>
+  </div>
+
+</main>
+
+<div class="jig-projection" id="jigProjection" style="display:none">
+  <button class="jig-proj-close" id="jigProjClose">✕</button>
+  <div class="jig-proj-toolbar">
+    <div class="seg" id="jigProjViewSeg">
+      <button type="button" class="seg-btn" data-view="experts">Expertengruppen</button>
+      <button type="button" class="seg-btn" data-view="home">Stammgruppen</button>
+    </div>
+  </div>
+  <div class="jig-proj-grid" id="jigProjGrid"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  const state = {
+    classes: {},          // classId -> {students: [...]}
+    selectedClassIds: new Set(),
+    roster: [],            // combined students of selected classes
+    drawnIds: new Set(),   // students already drawn in the "ohne Wiederholung" cycle
+    noRepeat: true,
+    groupMode: "size",     // "size" | "count"
+    groups: [],            // current group draw, array of arrays of students
+  };
+
+  const el = (id) => document.getElementById(id);
+
+  // ---------- Folder loading (same layout as trainer.html) ----------
+
+  el("pickFolderBtn").addEventListener("click", () => el("folderInput").click());
+
+  el("folderInput").addEventListener("change", (e) => loadClassFiles(Array.from(e.target.files)));
+
+  async function loadClassFiles(files) {
+    if (!files.length) return;
+
+    const byClass = {};
+    for (const f of files) {
+      const rel = (f._rel || f.webkitRelativePath);
+      const parts = rel.split("/");
+      if (parts.length < 3) continue;
+      const classId = parts[1];
+      byClass[classId] = byClass[classId] || { jsonFile: null, photos: {} };
+      if (parts.length === 3 && parts[2] === "students.json") {
+        byClass[classId].jsonFile = f;
+      } else if (parts.length === 4 && parts[2] === "photos") {
+        byClass[classId].photos[parts[3]] = f;
+      }
+    }
+
+    state.classes = {};
+    const classIds = Object.keys(byClass).sort();
+    for (const id of classIds) {
+      const entry = byClass[id];
+      let students = [];
+      if (entry.jsonFile) {
+        try {
+          const text = await entry.jsonFile.text();
+          students = JSON.parse(text);
+        } catch (err) {
+          console.error("Fehler beim Lesen von", id, err);
+        }
+      }
+      students.forEach((s, i) => {
+        s.id = id + "|" + s.nachname + "|" + s.vorname + "|" + i;
+        s.classId = id;
+        if (s.foto) {
+          const filename = s.foto.split("/").pop();
+          const file = entry.photos[filename];
+          s.photoUrl = file ? URL.createObjectURL(file) : null;
+        } else {
+          s.photoUrl = null;
+        }
+      });
+      state.classes[id] = { students };
+    }
+
+    el("folderStatus").textContent = `${classIds.length} Klassenordner gefunden.`;
+    renderClassGrid();
+    el("classesCard").style.display = "block";
+    restoreSelection();
+  }
+
+  function renderClassGrid() {
+    const grid = el("classGrid");
+    grid.innerHTML = "";
+    Object.keys(state.classes).sort().forEach((id) => {
+      const count = state.classes[id].students.length;
+      const chip = document.createElement("div");
+      chip.className = "class-chip" + (count === 0 ? " empty" : "");
+      chip.innerHTML = `<input type="checkbox" ${count === 0 ? "disabled" : ""}> ${id} <span class="muted">(${count})</span>`;
+      if (count > 0) {
+        chip.addEventListener("click", () => {
+          if (state.selectedClassIds.has(id)) {
+            state.selectedClassIds.delete(id);
+          } else {
+            state.selectedClassIds.add(id);
+          }
+          onSelectionChanged();
+        });
+      }
+      chip.dataset.id = id;
+      grid.appendChild(chip);
+    });
+  }
+
+  function restoreSelection() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("zufallsgenerator_settings") || "{}");
+      if (saved.classIds) {
+        saved.classIds.forEach((id) => { if (state.classes[id]) state.selectedClassIds.add(id); });
+      }
+      if (saved.groupMode === "size" || saved.groupMode === "count") {
+        state.groupMode = saved.groupMode;
+        syncGroupModeUI();
+      }
+      if (saved.groupNumber) el("groupNumber").value = saved.groupNumber;
+      state.noRepeat = saved.noRepeat !== undefined ? !!saved.noRepeat : true;
+      el("noRepeatCheckbox").checked = state.noRepeat;
+      onSelectionChanged();
+    } catch (e) { /* ignore */ }
+  }
+
+  function saveSettings() {
+    localStorage.setItem("zufallsgenerator_settings", JSON.stringify({
+      classIds: Array.from(state.selectedClassIds),
+      groupMode: state.groupMode,
+      groupNumber: el("groupNumber").value,
+      noRepeat: state.noRepeat,
+    }));
+  }
+
+  function onSelectionChanged() {
+    document.querySelectorAll(".class-chip").forEach((chip) => {
+      const sel = state.selectedClassIds.has(chip.dataset.id);
+      chip.classList.toggle("selected", sel);
+      const cb = chip.querySelector("input");
+      if (cb) cb.checked = sel;
+    });
+
+    state.roster = [];
+    state.selectedClassIds.forEach((id) => {
+      state.roster.push(...state.classes[id].students);
+    });
+    state.drawnIds.clear();
+    saveSettings();
+
+    const has = state.roster.length > 0;
+    el("drawCard").style.display = has ? "block" : "none";
+    el("groupCard").style.display = has ? "block" : "none";
+    el("jigsawCard").style.display = has ? "block" : "none";
+    el("rosterStatus").textContent = has
+      ? `${state.roster.length} Schüler:innen in der Auswahl.`
+      : "Bitte mindestens eine Klasse auswählen.";
+
+    resetDraw();
+    state.groups = [];
+    el("groupsGrid").innerHTML = "";
+    el("groupGenderHint").textContent = "";
+    updateGroupHint();
+
+    resetJigsaw();
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function shortName(s) {
+    return `${s.vorname} ${s.nachname.charAt(0)}.`;
+  }
+
+  // ---------- Zufälliger Schüler ----------
+
+  el("noRepeatCheckbox").addEventListener("change", () => {
+    state.noRepeat = el("noRepeatCheckbox").checked;
+    saveSettings();
+    resetDraw();
+  });
+
+  function resetDraw() {
+    state.drawnIds.clear();
+    el("drawResult").innerHTML = `<p class="muted">Noch niemand gezogen.</p>`;
+    updateDrawProgress();
+  }
+
+  function updateDrawProgress() {
+    if (!state.roster.length || !state.noRepeat) { el("drawProgress").textContent = ""; return; }
+    el("drawProgress").textContent = `${state.drawnIds.size} / ${state.roster.length} schon dran gewesen`;
+  }
+
+  el("drawBtn").addEventListener("click", () => {
+    if (!state.roster.length) return;
+    let s;
+    if (state.noRepeat) {
+      let candidates = state.roster.filter(x => !state.drawnIds.has(x.id));
+      if (candidates.length === 0) {
+        state.drawnIds.clear();
+        candidates = state.roster;
+      }
+      s = candidates[Math.floor(Math.random() * candidates.length)];
+      state.drawnIds.add(s.id);
+    } else {
+      s = state.roster[Math.floor(Math.random() * state.roster.length)];
+    }
+
+    el("drawResult").innerHTML = `
+      <div class="draw-name">${shortName(s)}</div>
+      <div class="draw-class">${s.classId}</div>
+    `;
+    updateDrawProgress();
+  });
+
+  el("drawResetBtn").addEventListener("click", resetDraw);
+
+  // ---------- Gruppen auslosen ----------
+
+  document.querySelectorAll("#groupModeSeg .seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.groupMode = btn.dataset.mode;
+      syncGroupModeUI();
+      saveSettings();
+      updateGroupHint();
+    });
+  });
+
+  function syncGroupModeUI() {
+    document.querySelectorAll("#groupModeSeg .seg-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.mode === state.groupMode);
+    });
+  }
+
+  function computeNumGroups(total, n) {
+    n = Math.max(2, n || 2);
+    if (state.groupMode === "size") {
+      return Math.max(1, Math.min(total, Math.ceil(total / n)));
+    }
+    return Math.max(1, Math.min(n, total));
+  }
+
+  function computeSizes(total, numGroups) {
+    numGroups = Math.max(1, Math.min(numGroups, total || 1));
+    const base = Math.floor(total / numGroups);
+    const rem = total % numGroups;
+    const sizes = [];
+    for (let i = 0; i < numGroups; i++) sizes.push(base + (i < rem ? 1 : 0));
+    return sizes;
+  }
+
+  function updateGroupHint() {
+    const total = state.roster.length;
+    if (!total) { el("groupHint").textContent = ""; return; }
+    const n = parseInt(el("groupNumber").value, 10) || 4;
+    const numGroups = computeNumGroups(total, n);
+    const sizes = computeSizes(total, numGroups);
+    const min = Math.min(...sizes), max = Math.max(...sizes);
+    el("groupHint").textContent = state.groupMode === "size"
+      ? `${total} Schüler:innen → ${numGroups} Gruppe(n) mit maximal ${Math.max(min, Math.min(n, total))} Personen.`
+      : `${total} Schüler:innen → ${numGroups} Gruppe(n) mit je ${min === max ? min : min + "–" + max} Personen.`;
+  }
+
+  el("groupNumber").addEventListener("input", () => { updateGroupHint(); saveSettings(); });
+
+  function classifyGender(s) {
+    const g = (s.geschlecht || "").toString().trim().toLowerCase();
+    return (g && g !== "?") ? g : null;
+  }
+
+  function fallbackGroups(students, sizes) {
+    const shuffled = shuffle(students);
+    const groups = sizes.map(() => []);
+    let bi = 0;
+    shuffled.forEach((s) => {
+      let attempts = 0;
+      while (groups[bi % sizes.length].length >= sizes[bi % sizes.length] && attempts < sizes.length) { bi++; attempts++; }
+      groups[bi % sizes.length].push(s);
+      bi++;
+    });
+    return groups;
+  }
+
+  // Baut Gruppen nach den vorgegebenen Größen und versucht dabei, kein Geschlecht
+  // in einer Gruppe nur einzeln vertreten zu lassen (so weit wie möglich).
+  function buildGroups(students, sizes) {
+    const numGroups = sizes.length;
+    const known = {};
+    const other = [];
+    students.forEach((s) => {
+      const g = classifyGender(s);
+      if (g) { (known[g] = known[g] || []).push(s); } else { other.push(s); }
+    });
+    const knownGenders = Object.keys(known);
+    const hasGenderData = knownGenders.length > 0;
+    const trials = hasGenderData ? 150 : 1;
+
+    let best = null;
+    let bestScore = Infinity;
+
+    for (let t = 0; t < trials && bestScore > 0; t++) {
+      const bins = sizes.map(() => []);
+      const remaining = sizes.slice();
+      let ok = true;
+
+      shuffle(knownGenders).forEach((g) => {
+        if (!ok) return;
+        const members = shuffle(known[g]);
+        const cB = members.length;
+        if (cB === 0) return;
+
+        let candidateIdx = remaining.map((r, i) => i).filter((i) => remaining[i] > 0);
+        candidateIdx = shuffle(candidateIdx);
+        if (!candidateIdx.length) { ok = false; return; }
+
+        let groupsForG;
+        if (cB === 1) {
+          groupsForG = candidateIdx.slice(0, 1);
+        } else {
+          const maxG = Math.min(candidateIdx.length, Math.floor(cB / 2));
+          groupsForG = candidateIdx.slice(0, Math.max(1, maxG));
+        }
+
+        const per = Math.floor(cB / groupsForG.length);
+        let rem = cB % groupsForG.length;
+        const alloc = groupsForG.map(() => per);
+        for (let i = 0; i < rem; i++) alloc[i % alloc.length]++;
+
+        let idx = 0;
+        groupsForG.forEach((binIdx, gi) => {
+          const want = Math.min(alloc[gi], remaining[binIdx]);
+          for (let c = 0; c < want; c++) { bins[binIdx].push(members[idx]); idx++; }
+          remaining[binIdx] -= want;
+        });
+
+        while (idx < members.length) {
+          const fallback = remaining.map((r, i) => i).filter((i) => remaining[i] > 0);
+          if (!fallback.length) { ok = false; return; }
+          const binIdx = fallback[Math.floor(Math.random() * fallback.length)];
+          bins[binIdx].push(members[idx]);
+          remaining[binIdx]--;
+          idx++;
+        }
+      });
+      if (!ok) continue;
+
+      const otherShuffled = shuffle(other);
+      let bi = 0;
+      for (let i = 0; i < otherShuffled.length; i++) {
+        let attempts = 0;
+        while (remaining[bi % numGroups] <= 0 && attempts < numGroups) { bi++; attempts++; }
+        if (remaining[bi % numGroups] <= 0) { ok = false; break; }
+        const binIdx = bi % numGroups;
+        bins[binIdx].push(otherShuffled[i]);
+        remaining[binIdx]--;
+        bi++;
+      }
+      if (!ok) continue;
+
+      let score = 0;
+      bins.forEach((bin) => {
+        const counts = {};
+        bin.forEach((s) => { const g = classifyGender(s); if (g) counts[g] = (counts[g] || 0) + 1; });
+        Object.values(counts).forEach((c) => { if (c === 1) score++; });
+      });
+
+      if (score < bestScore) { bestScore = score; best = bins.map((b) => b.slice()); }
+    }
+
+    return { groups: best || fallbackGroups(students, sizes), loneCount: best ? bestScore : null, hasGenderData };
+  }
+
+  el("groupBtn").addEventListener("click", () => {
+    const total = state.roster.length;
+    if (!total) return;
+    const n = Math.max(2, parseInt(el("groupNumber").value, 10) || 4);
+    el("groupNumber").value = n;
+    saveSettings();
+
+    const numGroups = computeNumGroups(total, n);
+    const sizes = computeSizes(total, numGroups);
+    const result = buildGroups(state.roster, sizes);
+
+    renderGroups(result.groups);
+    renderGenderHint(result);
+    updateGroupHint();
+  });
+
+  function renderGenderHint(result) {
+    const box = el("groupGenderHint");
+    if (!result.hasGenderData) { box.textContent = ""; return; }
+    box.textContent = result.loneCount === 0
+      ? "✅ Kein Geschlecht ist in einer Gruppe nur einzeln vertreten."
+      : `⚠️ In ${result.loneCount} Fall/Fällen lässt sich ein einzeln vertretenes Geschlecht bei dieser Zusammensetzung nicht vermeiden.`;
+  }
+
+  // ---------- Gruppenkarten + Drag & Drop zum Tauschen ----------
+
+  let dragState = null;
+
+  function renderGroups(groups) {
+    state.groups = groups;
+    const grid = el("groupsGrid");
+    grid.innerHTML = "";
+    groups.forEach((g, gi) => {
+      const card = document.createElement("div");
+      card.className = "group-card";
+      const h3 = document.createElement("h3");
+      h3.textContent = `Gruppe ${gi + 1} (${g.length})`;
+      const ul = document.createElement("ul");
+      g.forEach((s, si) => {
+        const li = document.createElement("li");
+        li.dataset.group = gi;
+        li.dataset.index = si;
+        li.innerHTML = `${s.photoUrl ? `<img src="${s.photoUrl}">` : `<span class="ph"></span>`}<span>${shortName(s)}</span>`;
+        li.addEventListener("pointerdown", onPointerDown);
+        ul.appendChild(li);
+      });
+      card.appendChild(h3);
+      card.appendChild(ul);
+      grid.appendChild(card);
+    });
+  }
+
+  function onPointerDown(e) {
+    if (e.button !== undefined && e.button !== 0) return;
+    const li = e.currentTarget;
+    e.preventDefault();
+    const rect = li.getBoundingClientRect();
+
+    const ghost = li.cloneNode(true);
+    ghost.className = "drag-ghost";
+    ghost.style.width = rect.width + "px";
+    ghost.style.left = rect.left + "px";
+    ghost.style.top = rect.top + "px";
+    document.body.appendChild(ghost);
+    li.classList.add("dragging-source");
+
+    dragState = {
+      li,
+      group: +li.dataset.group,
+      index: +li.dataset.index,
+      offsetX: e.clientX - rect.left,
+      offsetY: e.clientY - rect.top,
+      ghost,
+      lastTarget: null,
+      pointerId: e.pointerId,
+    };
+
+    try { li.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    li.addEventListener("pointermove", onPointerMove);
+    li.addEventListener("pointerup", onPointerEnd);
+    li.addEventListener("pointercancel", onPointerEnd);
+  }
+
+  function onPointerMove(e) {
+    if (!dragState) return;
+    const { ghost, offsetX, offsetY } = dragState;
+    ghost.style.left = (e.clientX - offsetX) + "px";
+    ghost.style.top = (e.clientY - offsetY) + "px";
+
+    const under = document.elementFromPoint(e.clientX, e.clientY);
+    const targetLi = under ? under.closest(".group-card li") : null;
+
+    if (dragState.lastTarget && dragState.lastTarget !== targetLi) {
+      dragState.lastTarget.classList.remove("drag-over");
+    }
+    if (targetLi && targetLi !== dragState.li) {
+      targetLi.classList.add("drag-over");
+      dragState.lastTarget = targetLi;
+    } else {
+      dragState.lastTarget = null;
+    }
+  }
+
+  function onPointerEnd() {
+    if (!dragState) return;
+    const { li, group, index, ghost, lastTarget, pointerId } = dragState;
+    try { li.releasePointerCapture(pointerId); } catch (err) { /* ignore */ }
+    li.removeEventListener("pointermove", onPointerMove);
+    li.removeEventListener("pointerup", onPointerEnd);
+    li.removeEventListener("pointercancel", onPointerEnd);
+    li.classList.remove("dragging-source");
+    ghost.remove();
+
+    if (lastTarget) {
+      lastTarget.classList.remove("drag-over");
+      const target = { group: +lastTarget.dataset.group, index: +lastTarget.dataset.index };
+      swapStudents({ group, index }, target);
+    }
+    dragState = null;
+  }
+
+  function swapStudents(a, b) {
+    if (a.group === b.group && a.index === b.index) return;
+    const tmp = state.groups[a.group][a.index];
+    state.groups[a.group][a.index] = state.groups[b.group][b.index];
+    state.groups[b.group][b.index] = tmp;
+    renderGroups(state.groups);
+  }
+
+  // ---------- Gruppenpuzzle ----------
+
+  const jig = {
+    absent: new Set(),
+    restMode: "double",
+    assignment: null,   // [{student, stammgruppe, thema}]
+    meta: null,          // {m, k, N, seed}
+    topics: [],
+    view: "experts",
+  };
+
+  const projection = { open: false, view: "experts" };
+
+  function resetJigsaw() {
+    jig.absent.clear();
+    jig.assignment = null;
+    jig.meta = null;
+    el("jigResultBox").style.display = "none";
+    el("jigWarnings").innerHTML = "";
+    el("jigSeedInfo").textContent = "";
+    renderJigsawAbsentGrid();
+  }
+
+  function renderJigsawAbsentGrid() {
+    const grid = el("jigAbsentGrid");
+    grid.innerHTML = "";
+    state.roster.forEach((s) => {
+      const chip = document.createElement("label");
+      chip.className = "class-chip";
+      const isAbsent = jig.absent.has(s.id);
+      chip.classList.toggle("selected", isAbsent);
+      chip.innerHTML = `<input type="checkbox" ${isAbsent ? "checked" : ""}> ${shortName(s)}`;
+      chip.querySelector("input").addEventListener("change", (e) => {
+        if (e.target.checked) jig.absent.add(s.id); else jig.absent.delete(s.id);
+        chip.classList.toggle("selected", e.target.checked);
+        updateJigsawLateUI();
+      });
+      grid.appendChild(chip);
+    });
+  }
+
+  document.querySelectorAll("#jigRestSeg .seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      jig.restMode = btn.dataset.mode;
+      document.querySelectorAll("#jigRestSeg .seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+    });
+  });
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function shuffleSeeded(arr, rng) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function resolveTopics(k, text) {
+    const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
+    const topics = lines.slice(0, k);
+    for (let i = topics.length; i < k; i++) topics.push(`Thema ${i + 1}`);
+    return topics;
+  }
+
+  function groupLabel(s) {
+    return String.fromCharCode(65 + s);
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  // Reine Zuordnungsfunktion nach Vorgabe: gleich große Expertengruppen,
+  // Themen-Versatz je Stammgruppe, damit Doppel-/Fehlbesetzungen gleichmäßig
+  // über alle Themen wandern statt immer Thema 1 zu treffen.
+  function jigsawAssign(students, topics, opts) {
+    const k = topics.length;
+    const rng = mulberry32(opts.seed);
+    const liste = shuffleSeeded(students, rng);
+    const N = liste.length;
+
+    let m, groessen;
+    if (opts.restMode === "smaller") {
+      m = Math.max(1, Math.ceil(N / k));
+      groessen = Array.from({ length: m }, (_, s) => (s < m - 1 ? k : (N - k * (m - 1))));
+    } else {
+      m = Math.max(1, Math.floor(N / k));
+      const rest = Math.max(0, N - m * k);
+      groessen = new Array(m).fill(Math.min(k, N));
+      for (let i = 0; i < rest; i++) groessen[i % m] += 1;
+    }
+
+    const zuteilung = [];
+    let i = 0;
+    for (let s = 0; s < m; s++) {
+      for (let j = 0; j < groessen[s]; j++) {
+        const thema = (j + s) % k;
+        zuteilung.push({ student: liste[i++], stammgruppe: s, thema });
+      }
+    }
+    return { zuteilung, m, k, N, seed: opts.seed };
+  }
+
+  function groupByStamm(assignment, m) {
+    const groups = Array.from({ length: m }, () => []);
+    assignment.forEach((a) => groups[a.stammgruppe].push(a));
+    return groups;
+  }
+
+  function suggestSmallerK(N, currentK, restMode) {
+    for (let k2 = currentK - 1; k2 >= 2; k2--) {
+      const m2 = restMode === "smaller" ? Math.ceil(N / k2) : Math.max(1, Math.floor(N / k2));
+      if (m2 >= 2) return { k: k2, m: m2 };
+    }
+    return null;
+  }
+
+  el("jigDrawBtn").addEventListener("click", () => {
+    if (!state.roster.length) return;
+    const k = Math.max(2, Math.min(8, parseInt(el("jigK").value, 10) || 5));
+    el("jigK").value = k;
+    const topics = resolveTopics(k, el("jigTopics").value);
+    const present = state.roster.filter((s) => !jig.absent.has(s.id));
+    if (!present.length) {
+      jig.assignment = null;
+      jig.meta = null;
+      el("jigResultBox").style.display = "none";
+      el("jigSeedInfo").textContent = "";
+      el("jigWarnings").innerHTML = `<p class="hint jig-warning">Alle Schüler:innen sind als abwesend markiert – so kann nicht ausgelost werden.</p>`;
+      return;
+    }
+
+    const seedInput = el("jigSeed").value.trim();
+    const seed = seedInput ? (parseInt(seedInput, 10) >>> 0) : (Math.floor(Math.random() * 0xFFFFFFFF) >>> 0);
+    const result = jigsawAssign(present, topics, { restMode: jig.restMode, seed });
+
+    jig.assignment = result.zuteilung;
+    jig.meta = { m: result.m, k, N: result.N, seed: result.seed };
+    jig.topics = topics;
+
+    el("jigSeedInfo").textContent = `Seed dieser Auslosung: ${seed} (zum Wiederholen genau diese Zahl oben eintragen, sonst bei jedem Klick neu zufällig).`;
+
+    renderJigsawWarnings();
+    renderJigsawViews();
+    renderJigEditList();
+    updateJigsawLateUI();
+    el("jigResultBox").style.display = "block";
+  });
+
+  function renderJigsawWarnings() {
+    const box = el("jigWarnings");
+    const { m, k, N } = jig.meta;
+    const lines = [];
+
+    if (N < k) {
+      const totalCounts = new Array(k).fill(0);
+      jig.assignment.forEach((a) => totalCounts[a.thema]++);
+      const missing = jig.topics.filter((_, t) => totalCounts[t] === 0);
+      lines.push({ warn: true, text: `Weniger Personen als Themen — die Themen ${missing.map((t) => `„${t}"`).join(", ")} bleiben unbesetzt.` });
+    }
+    if (m === 1) {
+      const sug = suggestSmallerK(N, k, jig.restMode);
+      lines.push({ warn: false, text: `Nur eine Stammgruppe — es gibt keine Expertenphase im eigentlichen Sinn.` + (sug ? ` Mit k = ${sug.k} ergäben sich ${sug.m} Stammgruppen.` : "") });
+    }
+    const byGroup = groupByStamm(jig.assignment, m);
+    byGroup.forEach((members, s) => {
+      if (members.length >= k) return;
+      const counts = new Array(k).fill(0);
+      members.forEach((mm) => counts[mm.thema]++);
+      const missing = jig.topics.filter((_, t) => counts[t] === 0);
+      if (missing.length) {
+        lines.push({ warn: false, text: `Stammgruppe ${groupLabel(s)}: ${missing.map((t) => `„${t}"`).join(", ")} nicht besetzt.` });
+      }
+    });
+
+    box.innerHTML = lines.map((l) => `<p class="hint${l.warn ? " jig-warning" : ""}">${l.warn ? "⚠️" : "ℹ️"} ${l.text}</p>`).join("");
+  }
+
+  function buildExpertCardHtml(t, byTopic) {
+    const members = byTopic[t];
+    return `<h3>Expertengruppe ${t + 1} — ${escapeHtml(jig.topics[t])}</h3>
+      <div class="jig-count">${members.length} Person${members.length === 1 ? "" : "en"}</div>
+      <div class="jig-names">${members.map((s) => shortName(s)).join(", ") || "—"}</div>`;
+  }
+
+  function buildHomeCardHtml(s, byGroup) {
+    const k = jig.meta.k;
+    const counts = Array.from({ length: k }, () => []);
+    byGroup[s].forEach((mm) => counts[mm.thema].push(mm.student));
+    const violation = counts.some((list) => list.length === 0 || list.length >= 3);
+    let rows = "";
+    for (let t = 0; t < k; t++) {
+      const names = counts[t];
+      rows += names.length === 0
+        ? `<div class="jig-row-line jig-missing">${t + 1} ${escapeHtml(jig.topics[t])} — nicht besetzt</div>`
+        : `<div class="jig-row-line">${t + 1} ${escapeHtml(jig.topics[t])} — ${names.map((n) => shortName(n)).join(", ")}</div>`;
+    }
+    return { html: `<h3>Stammgruppe ${groupLabel(s)} — Tisch ${s + 1}</h3>${rows}`, violation };
+  }
+
+  function renderJigsawViews() {
+    const { m, k } = jig.meta;
+    const byTopic = Array.from({ length: k }, () => []);
+    jig.assignment.forEach((a) => byTopic[a.thema].push(a.student));
+    const expertsBox = el("jigExpertsView");
+    expertsBox.innerHTML = "";
+    for (let t = 0; t < k; t++) {
+      const card = document.createElement("div");
+      card.className = "jig-card";
+      card.innerHTML = buildExpertCardHtml(t, byTopic);
+      expertsBox.appendChild(card);
+    }
+
+    const byGroup = groupByStamm(jig.assignment, m);
+    const homeBox = el("jigHomeView");
+    homeBox.innerHTML = "";
+    for (let s = 0; s < m; s++) {
+      const built = buildHomeCardHtml(s, byGroup);
+      const card = document.createElement("div");
+      card.className = "jig-card" + (built.violation ? " jig-violation" : "");
+      card.innerHTML = built.html;
+      homeBox.appendChild(card);
+    }
+
+    syncJigsawViewUI();
+  }
+
+  document.querySelectorAll("#jigViewSeg .seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      jig.view = btn.dataset.view;
+      syncJigsawViewUI();
+    });
+  });
+
+  function syncJigsawViewUI() {
+    document.querySelectorAll("#jigViewSeg .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === jig.view));
+    el("jigExpertsView").style.display = jig.view === "experts" ? "grid" : "none";
+    el("jigHomeView").style.display = jig.view === "home" ? "grid" : "none";
+  }
+
+  function renderJigEditList() {
+    const box = el("jigEditList");
+    box.innerHTML = "";
+    const { m } = jig.meta;
+    jig.assignment.forEach((a) => {
+      const row = document.createElement("div");
+      row.className = "jig-edit-row";
+
+      const nameSpan = document.createElement("span");
+      nameSpan.textContent = shortName(a.student);
+
+      const groupSelect = document.createElement("select");
+      for (let s = 0; s < m; s++) {
+        const opt = document.createElement("option");
+        opt.value = s;
+        opt.textContent = `Stammgruppe ${groupLabel(s)}`;
+        if (s === a.stammgruppe) opt.selected = true;
+        groupSelect.appendChild(opt);
+      }
+      groupSelect.addEventListener("change", () => {
+        a.stammgruppe = parseInt(groupSelect.value, 10);
+        renderJigsawViews();
+      });
+
+      const topicSelect = document.createElement("select");
+      jig.topics.forEach((t, ti) => {
+        const opt = document.createElement("option");
+        opt.value = ti;
+        opt.textContent = `${ti + 1} ${t}`;
+        if (ti === a.thema) opt.selected = true;
+        topicSelect.appendChild(opt);
+      });
+      topicSelect.addEventListener("change", () => {
+        a.thema = parseInt(topicSelect.value, 10);
+        renderJigsawViews();
+      });
+
+      row.appendChild(nameSpan);
+      row.appendChild(groupSelect);
+      row.appendChild(topicSelect);
+      box.appendChild(row);
+    });
+  }
+
+  function updateJigsawLateUI() {
+    const row = el("jigLateRow");
+    if (!jig.assignment) { row.style.display = "none"; return; }
+    const absentStudents = state.roster.filter((s) => jig.absent.has(s.id));
+    if (!absentStudents.length) { row.style.display = "none"; return; }
+    row.style.display = "flex";
+    const select = el("jigLateSelect");
+    select.innerHTML = absentStudents.map((s) => `<option value="${s.id}">${shortName(s)}</option>`).join("");
+  }
+
+  el("jigLateBtn").addEventListener("click", () => {
+    if (!jig.assignment) return;
+    const id = el("jigLateSelect").value;
+    if (!id) return;
+    const student = state.roster.find((s) => s.id === id);
+    if (!student) return;
+
+    const { m, k } = jig.meta;
+    const byGroup = groupByStamm(jig.assignment, m);
+    let targetGroup = 0, minSize = Infinity;
+    byGroup.forEach((members, s) => { if (members.length < minSize) { minSize = members.length; targetGroup = s; } });
+
+    const counts = new Array(k).fill(0);
+    byGroup[targetGroup].forEach((mm) => counts[mm.thema]++);
+    let targetTopic = 0, minCount = Infinity;
+    counts.forEach((c, t) => { if (c < minCount) { minCount = c; targetTopic = t; } });
+
+    jig.assignment.push({ student, stammgruppe: targetGroup, thema: targetTopic });
+    jig.absent.delete(id);
+    jig.meta.N++;
+
+    renderJigsawWarnings();
+    renderJigsawViews();
+    renderJigEditList();
+    updateJigsawLateUI();
+    renderJigsawAbsentGrid();
+  });
+
+  el("jigPrintBtn").addEventListener("click", () => {
+    if (!jig.assignment) return;
+    const wrap = document.createElement("div");
+    wrap.id = "jigPrintRoot";
+    wrap.innerHTML = `<h2>Expertengruppen</h2><div class="jig-cards">${el("jigExpertsView").innerHTML}</div>
+      <h2>Stammgruppen</h2><div class="jig-cards">${el("jigHomeView").innerHTML}</div>`;
+    document.body.appendChild(wrap);
+    const cleanup = () => { wrap.remove(); window.removeEventListener("afterprint", cleanup); };
+    window.addEventListener("afterprint", cleanup);
+    window.print();
+  });
+
+  // ---------- Projektionsansicht ----------
+  // Zeigt alle Karten der gewählten Ansicht gleichzeitig, inkl. Fotos (falls vorhanden).
+
+  function buildExpertCardHtmlProjection(t, byTopic) {
+    const members = byTopic[t];
+    const people = members.map((s) => `
+      <div class="jig-proj-person">
+        ${s.photoUrl ? `<img src="${s.photoUrl}">` : `<span class="ph"></span>`}
+        <span>${shortName(s)}</span>
+      </div>`).join("");
+    return `<h3>Expertengruppe ${t + 1} — ${escapeHtml(jig.topics[t])}</h3>
+      <div class="jig-count">${members.length} Person${members.length === 1 ? "" : "en"}</div>
+      <div class="jig-proj-people">${people || "—"}</div>`;
+  }
+
+  function buildHomeCardHtmlProjection(s, byGroup) {
+    const k = jig.meta.k;
+    const counts = Array.from({ length: k }, () => []);
+    byGroup[s].forEach((mm) => counts[mm.thema].push(mm.student));
+    const violation = counts.some((list) => list.length === 0 || list.length >= 3);
+    let rows = "";
+    for (let t = 0; t < k; t++) {
+      const names = counts[t];
+      if (names.length === 0) {
+        rows += `<div class="jig-row-line jig-missing">${t + 1} ${escapeHtml(jig.topics[t])} — nicht besetzt</div>`;
+      } else {
+        const people = names.map((st) => `
+          <span class="jig-proj-person-inline">
+            ${st.photoUrl ? `<img src="${st.photoUrl}">` : `<span class="ph"></span>`}${shortName(st)}
+          </span>`).join("");
+        rows += `<div class="jig-row-line"><span class="jig-topic-label">${t + 1} ${escapeHtml(jig.topics[t])}</span>${people}</div>`;
+      }
+    }
+    return { html: `<h3>Stammgruppe ${groupLabel(s)} — Tisch ${s + 1}</h3>${rows}`, violation };
+  }
+
+  document.querySelectorAll("#jigProjViewSeg .seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      projection.view = btn.dataset.view;
+      document.querySelectorAll("#jigProjViewSeg .seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      renderProjectionGrid();
+    });
+  });
+
+  el("jigFullscreenBtn").addEventListener("click", () => {
+    if (!jig.assignment) return;
+    projection.open = true;
+    projection.view = jig.view;
+    document.querySelectorAll("#jigProjViewSeg .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === projection.view));
+    el("jigProjection").style.display = "flex";
+    renderProjectionGrid();
+  });
+
+  function closeProjection() {
+    projection.open = false;
+    el("jigProjection").style.display = "none";
+  }
+  el("jigProjClose").addEventListener("click", closeProjection);
+
+  function renderProjectionGrid() {
+    if (!jig.assignment) return;
+    const grid = el("jigProjGrid");
+    grid.innerHTML = "";
+    if (projection.view === "experts") {
+      const byTopic = Array.from({ length: jig.meta.k }, () => []);
+      jig.assignment.forEach((a) => byTopic[a.thema].push(a.student));
+      for (let t = 0; t < jig.meta.k; t++) {
+        const card = document.createElement("div");
+        card.className = "jig-card";
+        card.innerHTML = buildExpertCardHtmlProjection(t, byTopic);
+        grid.appendChild(card);
+      }
+    } else {
+      const byGroup = groupByStamm(jig.assignment, jig.meta.m);
+      for (let s = 0; s < jig.meta.m; s++) {
+        const built = buildHomeCardHtmlProjection(s, byGroup);
+        const card = document.createElement("div");
+        card.className = "jig-card" + (built.violation ? " jig-violation" : "");
+        card.innerHTML = built.html;
+        grid.appendChild(card);
+      }
+    }
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (!projection.open) return;
+    if (e.key === "Escape") closeProjection();
+  });
+
+
+  // ---------- Klassen-ZIP (iPad/iPhone) ----------
+  // Liest classes.zip komplett im Browser aus; nichts wird hochgeladen.
+  // Die ZIP wird nur auf diesem Geraet gespeichert (IndexedDB), damit sie
+  // beim naechsten Oeffnen nicht erneut ausgewaehlt werden muss.
+  const ZIP_DB = "klassen_zip", ZIP_STORE = "zip", ZIP_KEY = "classes";
+  const MIME = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", json: "application/json" };
+
+  function zipDb() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open(ZIP_DB, 1);
+      r.onupgradeneeded = () => r.result.createObjectStore(ZIP_STORE);
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+      setTimeout(() => rej(new Error("IndexedDB antwortet nicht")), 3000);
+    });
+  }
+  async function zipDbOp(mode, fn) {
+    const db = await zipDb();
+    return new Promise((res, rej) => {
+      const tx = db.transaction(ZIP_STORE, mode);
+      const req = fn(tx.objectStore(ZIP_STORE));
+      tx.oncomplete = () => res(req && req.result);
+      tx.onerror = () => rej(tx.error);
+    });
+  }
+  const zipSpeichern = (eintrag) => zipDbOp("readwrite", (s) => s.put(eintrag, ZIP_KEY));
+  const zipLaden = () => zipDbOp("readonly", (s) => s.get(ZIP_KEY));
+  const zipLoeschen = () => zipDbOp("readwrite", (s) => s.delete(ZIP_KEY));
+
+  async function inflateRaw(bytes) {
+    const ds = new DecompressionStream("deflate-raw");
+    const buf = await new Response(new Blob([bytes]).stream().pipeThrough(ds)).arrayBuffer();
+    return new Uint8Array(buf);
+  }
+
+  // Minimaler ZIP-Leser: zentrales Verzeichnis, Methoden 0 (stored) und 8 (deflate).
+  async function entpackeZip(blob) {
+    const buf = new Uint8Array(await blob.arrayBuffer());
+    const dv = new DataView(buf.buffer);
+    let eocd = -1;
+    for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error("Keine gültige ZIP-Datei");
+    const anzahl = dv.getUint16(eocd + 10, true);
+    let p = dv.getUint32(eocd + 16, true);
+    const td = new TextDecoder("utf-8");
+    const files = [];
+    for (let n = 0; n < anzahl; n++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) throw new Error("ZIP-Verzeichnis beschädigt");
+      const methode = dv.getUint16(p + 10, true);
+      const groesse = dv.getUint32(p + 20, true);
+      const nLen = dv.getUint16(p + 28, true), xLen = dv.getUint16(p + 30, true), cLen = dv.getUint16(p + 32, true);
+      const lokal = dv.getUint32(p + 42, true);
+      const name = td.decode(buf.subarray(p + 46, p + 46 + nLen)).replace(/\\/g, "/");
+      p += 46 + nLen + xLen + cLen;
+      if (name.endsWith("/")) continue;
+      const start = lokal + 30 + dv.getUint16(lokal + 26, true) + dv.getUint16(lokal + 28, true);
+      const roh = buf.subarray(start, start + groesse);
+      let daten;
+      if (methode === 0) daten = roh;
+      else if (methode === 8) daten = await inflateRaw(roh);
+      else continue;
+      // Pfad normalisieren auf classes/<Klasse>/...
+      let teile = name.split("/").filter(Boolean);
+      const ci = teile.lastIndexOf("classes");
+      if (ci >= 0) teile = teile.slice(ci + 1);
+      if (teile.length < 2 || teile[0].startsWith("_")) continue;
+      const dateiname = teile[teile.length - 1];
+      const ext = (dateiname.split(".").pop() || "").toLowerCase();
+      const f = new File([daten], dateiname, { type: MIME[ext] || "" });
+      f._rel = "classes/" + teile.join("/");
+      files.push(f);
+    }
+    return files;
+  }
+
+  function zipHinweis(text) { el("zipStatus").textContent = text; }
+
+  async function zipVerarbeiten(blob, quelle) {
+    const files = await entpackeZip(blob);
+    if (!files.some((f) => f._rel.endsWith("/students.json"))) throw new Error("In der ZIP liegt keine students.json");
+    await loadClassFiles(files);
+    const d = new Date(quelle.datum);
+    zipHinweis(`Klassen aus „${quelle.name}“ (Stand ${d.toLocaleDateString("de-DE")}), auf diesem Gerät gespeichert.`);
+    el("zipForgetBtn").style.display = "";
+  }
+
+  el("pickZipBtn").addEventListener("click", () => el("zipInput").click());
+  el("zipInput").addEventListener("change", async (e) => {
+    const f = e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    const quelle = { name: f.name, datum: f.lastModified || Date.now() };
+    try {
+      zipHinweis("Lese ZIP …");
+      await zipVerarbeiten(f, quelle);
+      try { await zipSpeichern({ blob: f, ...quelle }); }
+      catch (err) { zipHinweis(el("zipStatus").textContent.replace("auf diesem Gerät gespeichert", "nicht gespeichert (privater Modus?)")); }
+    } catch (err) {
+      zipHinweis("Fehler: " + err.message);
+    }
+  });
+  el("zipForgetBtn").addEventListener("click", async () => {
+    if (!confirm("Gespeicherte Klassen von diesem Gerät löschen?")) return;
+    try { await zipLoeschen(); } catch (err) { /* ignore */ }
+    zipHinweis("Gespeicherte Klassen gelöscht. Die Seite wird neu geladen.");
+    setTimeout(() => location.reload(), 600);
+  });
+
+  (async () => {
+    try {
+      const gesp = await zipLaden();
+      if (gesp && gesp.blob) await zipVerarbeiten(gesp.blob, gesp);
+    } catch (err) { /* kein gespeicherter Stand */ }
+  })();
+})();
+</script>
+
+</body>
+</html>

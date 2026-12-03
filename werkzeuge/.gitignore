@@ -1,0 +1,4 @@
+# Klassendaten nie ins Repo
+*.zip
+classes/
+students.json

@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Namen-Trainer</title>
+<style>
+  :root{
+    --bg:#f4f5f7; --card:#ffffff; --text:#1f2430; --muted:#6b7280;
+    --accent:#3b6fd6; --accent-dark:#2952a8; --good:#2ea36b; --bad:#d64545;
+    --border:#e2e5eb;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+    background:var(--bg); color:var(--text);
+  }
+  header{
+    padding:18px 24px; background:var(--card); border-bottom:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  header h1{font-size:18px; margin:0;}
+  header button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;}
+  header button:hover{color:var(--text);}
+  header nav{display:flex; align-items:center; gap:16px;}
+  header nav a{color:var(--muted); font-size:14px; text-decoration:none;}
+  header nav a:hover{color:var(--text);}
+  main{max-width:920px; margin:0 auto; padding:24px;}
+  .card{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px; margin-bottom:16px;}
+  h2{font-size:16px; margin:0 0 12px;}
+  .muted{color:var(--muted); font-size:14px;}
+  button.primary{
+    background:var(--accent); color:white; border:none; border-radius:8px;
+    padding:10px 18px; font-size:15px; cursor:pointer;
+  }
+  button.primary:hover{background:var(--accent-dark);}
+  button.primary:disabled{background:#b7c3dc; cursor:not-allowed;}
+  button.secondary{
+    background:white; color:var(--text); border:1px solid var(--border); border-radius:8px;
+    padding:10px 18px; font-size:15px; cursor:pointer;
+  }
+  button.secondary:hover{border-color:var(--accent);}
+  .class-grid{display:flex; flex-wrap:wrap; gap:10px;}
+  .class-chip{
+    border:1px solid var(--border); border-radius:8px; padding:10px 14px; cursor:pointer;
+    display:flex; align-items:center; gap:8px; font-size:14px; user-select:none;
+  }
+  .class-chip.selected{border-color:var(--accent); background:#eaf0fb;}
+  .class-chip.empty{opacity:.45; cursor:not-allowed;}
+  .class-chip input{pointer-events:none;}
+  .pool-row{display:flex; align-items:center; gap:14px; flex-wrap:wrap;}
+  .pool-row input[type=number]{width:70px; padding:6px 8px; font-size:15px; border:1px solid var(--border); border-radius:6px;}
+  .thumbs{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;}
+  .thumb{width:56px; text-align:center; font-size:11px; color:var(--muted); position:relative;}
+  .thumb img, .thumb .ph{
+    width:56px; height:56px; border-radius:50%; object-fit:cover; display:block; margin-bottom:4px;
+    background:#dfe3e9;
+  }
+  .thumb-remove{
+    position:absolute; top:-4px; right:-4px; width:18px; height:18px; border-radius:50%;
+    background:var(--bad); color:white; border:2px solid white; font-size:12px; line-height:1;
+    cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0;
+  }
+  .thumb-remove:hover{background:#b53333;}
+  .modes{display:grid; grid-template-columns:repeat(3,1fr); gap:12px;}
+  .mode-btn{
+    border:1px solid var(--border); background:white; border-radius:10px; padding:18px 12px;
+    cursor:pointer; text-align:center; font-size:14px;
+  }
+  .mode-btn:hover{border-color:var(--accent); background:#f7f9fe;}
+  .mode-btn:disabled{opacity:.4; cursor:not-allowed;}
+  .mode-btn .big{font-size:26px; display:block; margin-bottom:8px;}
+  #quizScreen{display:none;}
+  .quiz-top{display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;}
+  .progress{font-size:14px; color:var(--muted);}
+  .prompt-photo{
+    width:220px; height:220px; border-radius:16px; object-fit:cover; display:block; margin:0 auto 20px;
+    background:#dfe3e9;
+  }
+  .prompt-name{font-size:28px; text-align:center; margin:30px 0; font-weight:600;}
+  .options{display:grid; grid-template-columns:1fr 1fr; gap:12px; max-width:600px; margin:0 auto;}
+  .opt-btn{
+    border:2px solid var(--border); background:white; border-radius:10px; padding:14px; cursor:pointer;
+    font-size:16px;
+  }
+  .opt-btn img{width:100%; aspect-ratio:1; object-fit:cover; border-radius:8px; display:block; margin-bottom:8px;}
+  .opt-btn.correct{border-color:var(--good); background:#eafaf1;}
+  .opt-btn.wrong{border-color:var(--bad); background:#fdeeee;}
+  .opt-btn:disabled{cursor:default;}
+  .text-input-row{display:flex; gap:10px; justify-content:center; max-width:420px; margin:0 auto;}
+  .text-input-row input{flex:1; font-size:18px; padding:10px 12px; border:1px solid var(--border); border-radius:8px;}
+  .feedback{text-align:center; margin-top:16px; font-size:16px; min-height:24px;}
+  .feedback.good{color:var(--good);}
+  .feedback.bad{color:var(--bad);}
+  .quiz-actions{display:flex; justify-content:center; gap:10px; margin-top:20px;}
+  #summaryScreen{display:none; text-align:center;}
+  #summaryScreen .score{font-size:40px; margin:14px 0;}
+  .hint{font-size:13px; color:var(--muted); margin-top:6px;}
+
+  .zip-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🧑‍🎓 Namen-Trainer</h1>
+  <nav>
+    <a href="zufallsgenerator.html">→ Zufallsgenerator</a>
+    <button id="restartBtn" style="display:none">⟲ Zur Startseite</button>
+  </nav>
+</header>
+
+<main>
+
+  <div id="setupScreen">
+
+    <div class="card">
+      <h2>1. Klassenordner auswählen</h2>
+      <p class="muted">Wähle den Ordner <code>classes</code> aus diesem Projekt aus. Neue Klassen legst du einfach als Unterordner mit <code>students.json</code> + <code>photos/</code> an – sie erscheinen dann automatisch hier.</p>
+      <button class="primary" id="pickFolderBtn">📁 Ordner "classes" auswählen</button>
+      <input type="file" id="folderInput" webkitdirectory style="display:none">
+      <div class="zip-row">
+        <button id="pickZipBtn">🗂 Klassen-ZIP wählen (iPad/iPhone)</button>
+        <button id="zipForgetBtn" style="display:none">Vom Gerät löschen</button>
+        <input type="file" id="zipInput" accept=".zip,application/zip" style="display:none">
+      </div>
+      <p class="hint" id="zipStatus">Am Tablet oder Handy: <code>classes.zip</code> aus OneDrive wählen (Schule › 2627 › Namenstrainer). Bleibt danach auf dem Gerät gespeichert.</p>
+      <p class="hint" id="folderStatus"></p>
+    </div>
+
+    <div class="card" id="classesCard" style="display:none">
+      <h2>2. Klassen für den Topf auswählen</h2>
+      <div class="class-grid" id="classGrid"></div>
+    </div>
+
+    <div class="card" id="poolCard" style="display:none">
+      <h2>3. Wie viele Namen sollen trainiert werden?</h2>
+      <div class="pool-row">
+        <input type="number" id="poolSize" min="1" value="5">
+        <span class="muted" id="poolMax"></span>
+        <button class="secondary" id="allBtn">Alle</button>
+        <button class="secondary" id="reshuffleBtn">🎲 Auswahl neu würfeln</button>
+      </div>
+      <div class="thumbs" id="poolThumbs"></div>
+    </div>
+
+    <div class="card" id="modeCard" style="display:none">
+      <h2>4. Modus wählen</h2>
+      <div class="modes">
+        <button class="mode-btn" id="modeImgToName">
+          <span class="big">🖼️→📝</span>
+          Bild zeigen,<br>4 Namen zur Auswahl
+        </button>
+        <button class="mode-btn" id="modeNameToImg">
+          <span class="big">📝→🖼️</span>
+          Name zeigen,<br>4 Bilder zur Auswahl
+        </button>
+        <button class="mode-btn" id="modeTyping">
+          <span class="big">🖼️→⌨️</span>
+          Bild zeigen,<br>Namen eintippen
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="quizScreen">
+    <div class="quiz-top">
+      <span class="progress" id="quizProgress"></span>
+      <span class="progress" id="quizScore"></span>
+    </div>
+    <div class="card">
+      <img id="promptPhoto" class="prompt-photo" style="display:none">
+      <div id="promptName" class="prompt-name" style="display:none"></div>
+
+      <div id="optionsBox" class="options" style="display:none"></div>
+
+      <div id="typingBox" style="display:none">
+        <div class="text-input-row">
+          <input type="text" id="typingInput" placeholder="Vorname eingeben...">
+          <button class="primary" id="typingSubmit">Prüfen</button>
+        </div>
+      </div>
+
+      <div class="feedback" id="feedback"></div>
+      <div class="quiz-actions">
+        <button class="secondary" id="nextBtn" style="display:none">Weiter →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="summaryScreen">
+    <div class="card">
+      <h2>Runde fertig! 🎉</h2>
+      <div class="score" id="summaryScore"></div>
+      <div class="quiz-actions">
+        <button class="primary" id="againBtn">Nochmal, gleicher Modus</button>
+        <button class="secondary" id="backBtn">Zurück zu Einstellungen</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  const state = {
+    classes: {},          // classId -> {students: [...]}
+    selectedClassIds: new Set(),
+    roster: [],           // combined students of selected classes, each with .id, .photoUrl
+    pool: [],             // subset of roster currently being trained
+    mode: null,
+    queue: [],            // shuffled pool for current round
+    qIndex: 0,
+    score: 0,
+    answered: false,
+  };
+
+  const el = (id) => document.getElementById(id);
+
+  // ---------- Folder loading ----------
+
+  el("pickFolderBtn").addEventListener("click", () => el("folderInput").click());
+
+  el("folderInput").addEventListener("change", (e) => loadClassFiles(Array.from(e.target.files)));
+
+  async function loadClassFiles(files) {
+    if (!files.length) return;
+
+    const byClass = {}; // classId -> {jsonFile, photos:{filename:file}}
+    for (const f of files) {
+      const rel = (f._rel || f.webkitRelativePath); // e.g. classes/7a/students.json
+      const parts = rel.split("/");
+      if (parts.length < 3) continue;
+      const classId = parts[1];
+      byClass[classId] = byClass[classId] || { jsonFile: null, photos: {} };
+      if (parts.length === 3 && parts[2] === "students.json") {
+        byClass[classId].jsonFile = f;
+      } else if (parts.length === 4 && parts[2] === "photos") {
+        byClass[classId].photos[parts[3]] = f;
+      }
+    }
+
+    state.classes = {};
+    const classIds = Object.keys(byClass).sort();
+    for (const id of classIds) {
+      const entry = byClass[id];
+      let students = [];
+      if (entry.jsonFile) {
+        try {
+          const text = await entry.jsonFile.text();
+          students = JSON.parse(text);
+        } catch (err) {
+          console.error("Fehler beim Lesen von", id, err);
+        }
+      }
+      students.forEach((s, i) => {
+        s.id = id + "|" + s.nachname + "|" + s.vorname + "|" + i;
+        s.classId = id;
+        if (s.foto) {
+          const filename = s.foto.split("/").pop();
+          const file = entry.photos[filename];
+          s.photoUrl = file ? URL.createObjectURL(file) : null;
+        } else {
+          s.photoUrl = null;
+        }
+      });
+      state.classes[id] = { students };
+    }
+
+    el("folderStatus").textContent = `${classIds.length} Klassenordner gefunden.`;
+    renderClassGrid();
+    el("classesCard").style.display = "block";
+    restoreSelection();
+  }
+
+  function renderClassGrid() {
+    const grid = el("classGrid");
+    grid.innerHTML = "";
+    Object.keys(state.classes).sort().forEach((id) => {
+      const count = state.classes[id].students.length;
+      const chip = document.createElement("div");
+      chip.className = "class-chip" + (count === 0 ? " empty" : "");
+      chip.innerHTML = `<input type="checkbox" ${count === 0 ? "disabled" : ""}> ${id} <span class="muted">(${count})</span>`;
+      if (count > 0) {
+        chip.addEventListener("click", () => {
+          if (state.selectedClassIds.has(id)) {
+            state.selectedClassIds.delete(id);
+          } else {
+            state.selectedClassIds.add(id);
+          }
+          onSelectionChanged();
+        });
+      }
+      chip.dataset.id = id;
+      grid.appendChild(chip);
+    });
+  }
+
+  function restoreSelection() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("namentrainer_settings") || "{}");
+      if (saved.classIds) {
+        saved.classIds.forEach((id) => { if (state.classes[id]) state.selectedClassIds.add(id); });
+      }
+      if (state.selectedClassIds.size) {
+        onSelectionChanged(saved.poolIds || null, saved.poolSize || null);
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  function saveSettings() {
+    localStorage.setItem("namentrainer_settings", JSON.stringify({
+      classIds: Array.from(state.selectedClassIds),
+      poolIds: state.pool.map(s => s.id),
+      poolSize: state.pool.length,
+    }));
+  }
+
+  function onSelectionChanged(restorePoolIds, restorePoolSize) {
+    document.querySelectorAll(".class-chip").forEach((chip) => {
+      const sel = state.selectedClassIds.has(chip.dataset.id);
+      chip.classList.toggle("selected", sel);
+      const cb = chip.querySelector("input");
+      if (cb) cb.checked = sel;
+    });
+
+    state.roster = [];
+    state.selectedClassIds.forEach((id) => {
+      state.roster.push(...state.classes[id].students.filter(s => s.photoUrl));
+    });
+
+    if (state.roster.length === 0) {
+      el("poolCard").style.display = "none";
+      el("modeCard").style.display = "none";
+      return;
+    }
+
+    el("poolCard").style.display = "block";
+    el("modeCard").style.display = "block";
+    el("poolMax").textContent = `von ${state.roster.length} Schüler:innen in der Auswahl`;
+    const poolSizeInput = el("poolSize");
+    poolSizeInput.max = state.roster.length;
+
+    if (restorePoolIds && restorePoolIds.length) {
+      const found = restorePoolIds
+        .map(id => state.roster.find(s => s.id === id))
+        .filter(Boolean);
+      state.pool = found;
+      poolSizeInput.value = restorePoolSize || found.length;
+    } else {
+      const n = Math.min(parseInt(poolSizeInput.value, 10) || 5, state.roster.length);
+      poolSizeInput.value = n;
+      buildPool(n);
+    }
+    renderPoolThumbs();
+    updateModeAvailability();
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  // Additive pool building: keep existing members when growing, trim when shrinking.
+  function buildPool(n) {
+    n = Math.max(1, Math.min(n, state.roster.length));
+    let pool = state.pool.filter(s => state.roster.some(r => r.id === s.id));
+    if (pool.length > n) {
+      pool = pool.slice(0, n);
+    } else if (pool.length < n) {
+      const remaining = shuffle(state.roster.filter(r => !pool.some(p => p.id === r.id)));
+      pool = pool.concat(remaining.slice(0, n - pool.length));
+    }
+    state.pool = pool;
+    saveSettings();
+  }
+
+  el("poolSize").addEventListener("change", () => {
+    const n = Math.min(parseInt(el("poolSize").value, 10) || 1, state.roster.length);
+    el("poolSize").value = n;
+    buildPool(n);
+    renderPoolThumbs();
+    updateModeAvailability();
+  });
+
+  el("reshuffleBtn").addEventListener("click", () => {
+    const n = state.pool.length;
+    state.pool = [];
+    buildPool(n);
+    renderPoolThumbs();
+    updateModeAvailability();
+  });
+
+  el("allBtn").addEventListener("click", () => {
+    const n = state.roster.length;
+    el("poolSize").value = n;
+    buildPool(n);
+    renderPoolThumbs();
+    updateModeAvailability();
+  });
+
+  function renderPoolThumbs() {
+    const box = el("poolThumbs");
+    box.innerHTML = "";
+    state.pool.forEach((s) => {
+      const div = document.createElement("div");
+      div.className = "thumb";
+      div.innerHTML = s.photoUrl
+        ? `<img src="${s.photoUrl}">`
+        : `<div class="ph"></div>`;
+      div.innerHTML += `<button type="button" class="thumb-remove" title="aus dem Topf entfernen (nur fuer diesen Durchlauf)">×</button>`;
+      div.innerHTML += `${s.vorname.split(" ")[0]}`;
+      div.querySelector(".thumb-remove").addEventListener("click", () => removeFromPool(s.id));
+      box.appendChild(div);
+    });
+  }
+
+  function removeFromPool(studentId) {
+    state.pool = state.pool.filter(s => s.id !== studentId);
+    el("poolSize").value = state.pool.length;
+    el("poolSize").max = state.roster.length;
+    saveSettings();
+    renderPoolThumbs();
+    updateModeAvailability();
+  }
+
+  function updateModeAvailability() {
+    const withPhoto = state.pool.filter(s => s.photoUrl);
+    el("modeImgToName").disabled = withPhoto.length < 1 || state.roster.length < 2;
+    el("modeTyping").disabled = withPhoto.length < 1;
+    el("modeNameToImg").disabled = withPhoto.length < 1 || state.roster.filter(s => s.photoUrl).length < 2;
+  }
+
+  // ---------- Quiz ----------
+
+  el("modeImgToName").addEventListener("click", () => startQuiz("imgToName"));
+  el("modeNameToImg").addEventListener("click", () => startQuiz("nameToImg"));
+  el("modeTyping").addEventListener("click", () => startQuiz("typing"));
+
+  function startQuiz(mode) {
+    state.mode = mode;
+    let usable = state.pool;
+    if (mode !== "typing_all") usable = state.pool.filter(s => s.photoUrl);
+    state.queue = shuffle(usable);
+    state.qIndex = 0;
+    state.score = 0;
+
+    el("setupScreen").style.display = "none";
+    el("summaryScreen").style.display = "none";
+    el("quizScreen").style.display = "block";
+    el("restartBtn").style.display = "inline";
+    renderQuestion();
+  }
+
+  function getDistractors(correct, count) {
+    let candidates = state.roster.filter(s => s.id !== correct.id && s.geschlecht === correct.geschlecht);
+    if (state.mode === "nameToImg") candidates = candidates.filter(s => s.photoUrl);
+    candidates = shuffle(candidates);
+    if (candidates.length < count) {
+      let fallback = state.roster.filter(s => s.id !== correct.id && !candidates.includes(s));
+      if (state.mode === "nameToImg") fallback = fallback.filter(s => s.photoUrl);
+      candidates = candidates.concat(shuffle(fallback));
+    }
+    return candidates.slice(0, count);
+  }
+
+  function displayName(s) {
+    return `${s.vorname} ${s.nachname}`;
+  }
+
+  function renderQuestion() {
+    state.answered = false;
+    const s = state.queue[state.qIndex];
+    el("feedback").textContent = "";
+    el("feedback").className = "feedback";
+    el("nextBtn").style.display = "none";
+    el("promptPhoto").style.display = "none";
+    el("promptName").style.display = "none";
+    el("optionsBox").style.display = "none";
+    el("typingBox").style.display = "none";
+    el("quizProgress").textContent = `Frage ${state.qIndex + 1} von ${state.queue.length}`;
+    el("quizScore").textContent = `Richtig: ${state.score}`;
+
+    if (state.mode === "imgToName") {
+      el("promptPhoto").src = s.photoUrl;
+      el("promptPhoto").style.display = "block";
+      const opts = shuffle([s, ...getDistractors(s, 3)]);
+      renderOptions(opts, s, (opt) => displayName(opt));
+    } else if (state.mode === "nameToImg") {
+      el("promptName").textContent = displayName(s);
+      el("promptName").style.display = "block";
+      const opts = shuffle([s, ...getDistractors(s, 3)]);
+      renderOptionsImg(opts, s);
+    } else if (state.mode === "typing") {
+      el("promptPhoto").src = s.photoUrl;
+      el("promptPhoto").style.display = "block";
+      el("typingBox").style.display = "block";
+      const input = el("typingInput");
+      input.value = "";
+      input.disabled = false;
+      input.focus();
+    }
+  }
+
+  function normalize(str) {
+    return str.trim().toLowerCase().replace(/\s+/g, " ");
+  }
+
+  function renderOptions(options, correct, labelFn) {
+    const box = el("optionsBox");
+    box.style.display = "grid";
+    box.innerHTML = "";
+    options.forEach((opt) => {
+      const btn = document.createElement("button");
+      btn.className = "opt-btn";
+      btn.textContent = labelFn(opt);
+      btn.dataset.optId = opt.id;
+      btn.addEventListener("click", () => selectOption(opt, correct, box, btn));
+      box.appendChild(btn);
+    });
+  }
+
+  function renderOptionsImg(options, correct) {
+    const box = el("optionsBox");
+    box.style.display = "grid";
+    box.innerHTML = "";
+    options.forEach((opt) => {
+      const btn = document.createElement("button");
+      btn.className = "opt-btn";
+      btn.innerHTML = `<img src="${opt.photoUrl}">`;
+      btn.dataset.optId = opt.id;
+      btn.addEventListener("click", () => selectOption(opt, correct, box, btn));
+      box.appendChild(btn);
+    });
+  }
+
+  function selectOption(opt, correct, box, btn) {
+    if (state.answered) return;
+    state.answered = true;
+    const buttons = box.querySelectorAll("button");
+    buttons.forEach((b) => b.disabled = true);
+    const isCorrect = opt.id === correct.id;
+    if (isCorrect) {
+      state.score++;
+      btn.classList.add("correct");
+      setFeedback(true, `Richtig! ${displayName(correct)}`);
+      setTimeout(goToNextQuestion, 500);
+    } else {
+      btn.classList.add("wrong");
+      highlightCorrectButton(box, correct);
+      setFeedback(false, `Leider falsch – richtig ist ${displayName(correct)}`);
+      el("nextBtn").style.display = "inline-block";
+    }
+  }
+
+  function highlightCorrectButton(box, correct) {
+    const btn = box.querySelector(`button[data-opt-id="${CSS.escape(correct.id)}"]`);
+    if (btn) btn.classList.add("correct");
+  }
+
+  function setFeedback(good, text) {
+    el("feedback").textContent = text;
+    el("feedback").className = "feedback " + (good ? "good" : "bad");
+  }
+
+  el("typingSubmit").addEventListener("click", submitTyping);
+  el("typingInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") submitTyping();
+  });
+
+  function submitTyping() {
+    if (state.answered) return;
+    state.answered = true;
+    const s = state.queue[state.qIndex];
+    const input = el("typingInput");
+    input.disabled = true;
+    const given = normalize(input.value);
+    const first = normalize(s.vorname.split(" ")[0]);
+    const full = normalize(s.vorname);
+    const isCorrect = given.length > 0 && (given === first || given === full);
+    if (isCorrect) {
+      state.score++;
+      setFeedback(true, `Richtig! ${displayName(s)}`);
+    } else {
+      setFeedback(false, `Leider falsch – richtig ist ${displayName(s)}`);
+    }
+    el("nextBtn").style.display = "inline-block";
+  }
+
+  function goToNextQuestion() {
+    state.qIndex++;
+    if (state.qIndex >= state.queue.length) {
+      showSummary();
+    } else {
+      renderQuestion();
+    }
+  }
+
+  el("nextBtn").addEventListener("click", goToNextQuestion);
+
+  function showSummary() {
+    el("quizScreen").style.display = "none";
+    el("summaryScreen").style.display = "block";
+    el("summaryScore").textContent = `${state.score} / ${state.queue.length} richtig`;
+  }
+
+  el("againBtn").addEventListener("click", () => startQuiz(state.mode));
+  el("backBtn").addEventListener("click", goToSetup);
+  el("restartBtn").addEventListener("click", goToSetup);
+
+  function goToSetup() {
+    el("quizScreen").style.display = "none";
+    el("summaryScreen").style.display = "none";
+    el("setupScreen").style.display = "block";
+    el("restartBtn").style.display = "none";
+  }
+
+
+  // ---------- Klassen-ZIP (iPad/iPhone) ----------
+  // Liest classes.zip komplett im Browser aus; nichts wird hochgeladen.
+  // Die ZIP wird nur auf diesem Geraet gespeichert (IndexedDB), damit sie
+  // beim naechsten Oeffnen nicht erneut ausgewaehlt werden muss.
+  const ZIP_DB = "klassen_zip", ZIP_STORE = "zip", ZIP_KEY = "classes";
+  const MIME = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", json: "application/json" };
+
+  function zipDb() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open(ZIP_DB, 1);
+      r.onupgradeneeded = () => r.result.createObjectStore(ZIP_STORE);
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+      setTimeout(() => rej(new Error("IndexedDB antwortet nicht")), 3000);
+    });
+  }
+  async function zipDbOp(mode, fn) {
+    const db = await zipDb();
+    return new Promise((res, rej) => {
+      const tx = db.transaction(ZIP_STORE, mode);
+      const req = fn(tx.objectStore(ZIP_STORE));
+      tx.oncomplete = () => res(req && req.result);
+      tx.onerror = () => rej(tx.error);
+    });
+  }
+  const zipSpeichern = (eintrag) => zipDbOp("readwrite", (s) => s.put(eintrag, ZIP_KEY));
+  const zipLaden = () => zipDbOp("readonly", (s) => s.get(ZIP_KEY));
+  const zipLoeschen = () => zipDbOp("readwrite", (s) => s.delete(ZIP_KEY));
+
+  async function inflateRaw(bytes) {
+    const ds = new DecompressionStream("deflate-raw");
+    const buf = await new Response(new Blob([bytes]).stream().pipeThrough(ds)).arrayBuffer();
+    return new Uint8Array(buf);
+  }
+
+  // Minimaler ZIP-Leser: zentrales Verzeichnis, Methoden 0 (stored) und 8 (deflate).
+  async function entpackeZip(blob) {
+    const buf = new Uint8Array(await blob.arrayBuffer());
+    const dv = new DataView(buf.buffer);
+    let eocd = -1;
+    for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error("Keine gültige ZIP-Datei");
+    const anzahl = dv.getUint16(eocd + 10, true);
+    let p = dv.getUint32(eocd + 16, true);
+    const td = new TextDecoder("utf-8");
+    const files = [];
+    for (let n = 0; n < anzahl; n++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) throw new Error("ZIP-Verzeichnis beschädigt");
+      const methode = dv.getUint16(p + 10, true);
+      const groesse = dv.getUint32(p + 20, true);
+      const nLen = dv.getUint16(p + 28, true), xLen = dv.getUint16(p + 30, true), cLen = dv.getUint16(p + 32, true);
+      const lokal = dv.getUint32(p + 42, true);
+      const name = td.decode(buf.subarray(p + 46, p + 46 + nLen)).replace(/\\/g, "/");
+      p += 46 + nLen + xLen + cLen;
+      if (name.endsWith("/")) continue;
+      const start = lokal + 30 + dv.getUint16(lokal + 26, true) + dv.getUint16(lokal + 28, true);
+      const roh = buf.subarray(start, start + groesse);
+      let daten;
+      if (methode === 0) daten = roh;
+      else if (methode === 8) daten = await inflateRaw(roh);
+      else continue;
+      // Pfad normalisieren auf classes/<Klasse>/...
+      let teile = name.split("/").filter(Boolean);
+      const ci = teile.lastIndexOf("classes");
+      if (ci >= 0) teile = teile.slice(ci + 1);
+      if (teile.length < 2 || teile[0].startsWith("_")) continue;
+      const dateiname = teile[teile.length - 1];
+      const ext = (dateiname.split(".").pop() || "").toLowerCase();
+      const f = new File([daten], dateiname, { type: MIME[ext] || "" });
+      f._rel = "classes/" + teile.join("/");
+      files.push(f);
+    }
+    return files;
+  }
+
+  function zipHinweis(text) { el("zipStatus").textContent = text; }
+
+  async function zipVerarbeiten(blob, quelle) {
+    const files = await entpackeZip(blob);
+    if (!files.some((f) => f._rel.endsWith("/students.json"))) throw new Error("In der ZIP liegt keine students.json");
+    await loadClassFiles(files);
+    const d = new Date(quelle.datum);
+    zipHinweis(`Klassen aus „${quelle.name}“ (Stand ${d.toLocaleDateString("de-DE")}), auf diesem Gerät gespeichert.`);
+    el("zipForgetBtn").style.display = "";
+  }
+
+  el("pickZipBtn").addEventListener("click", () => el("zipInput").click());
+  el("zipInput").addEventListener("change", async (e) => {
+    const f = e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    const quelle = { name: f.name, datum: f.lastModified || Date.now() };
+    try {
+      zipHinweis("Lese ZIP …");
+      await zipVerarbeiten(f, quelle);
+      try { await zipSpeichern({ blob: f, ...quelle }); }
+      catch (err) { zipHinweis(el("zipStatus").textContent.replace("auf diesem Gerät gespeichert", "nicht gespeichert (privater Modus?)")); }
+    } catch (err) {
+      zipHinweis("Fehler: " + err.message);
+    }
+  });
+  el("zipForgetBtn").addEventListener("click", async () => {
+    if (!confirm("Gespeicherte Klassen von diesem Gerät löschen?")) return;
+    try { await zipLoeschen(); } catch (err) { /* ignore */ }
+    zipHinweis("Gespeicherte Klassen gelöscht. Die Seite wird neu geladen.");
+    setTimeout(() => location.reload(), 600);
+  });
+
+  (async () => {
+    try {
+      const gesp = await zipLaden();
+      if (gesp && gesp.blob) await zipVerarbeiten(gesp.blob, gesp);
+    } catch (err) { /* kein gespeicherter Stand */ }
+  })();
+})();
+</script>
+
+</body>
+</html>
