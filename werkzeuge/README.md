@@ -11,3 +11,5 @@ Die ZIP wird ausschließlich im Browser-Speicher dieses Geräts abgelegt. **Nie 
 
 **Quelle:** `OneDrive/Schule/2627/Namenstrainer/` (dort auch `Klassen-ZIP erstellen.cmd`).
 Änderungen dort machen und hierher kopieren.
+
+**Im Portal:** Startseite → „+“ (Sonstiges) → Mathematik oder Physik → Karte „Zufallsgenerator“ (Einträge `zufallsgenerator-mathe`/`-physik` in `simulationen.js`, Tim 03.12.2026).

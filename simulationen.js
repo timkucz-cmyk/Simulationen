@@ -46,6 +46,28 @@ window.PLATTFORM = {
    --------------------------------------------------------- */
 window.SIMULATIONEN = [
   {
+    id: "zufallsgenerator-mathe",
+    titel: "Zufallsgenerator – Schüler ziehen, Gruppen auslosen",
+    fach: "mathe",
+    stufen: ["sonstiges"],
+    thema: "Werkzeug für Lehrkräfte",
+    beschreibung: "Zufällig Schüler ziehen, Gruppen und Gruppenpuzzle auslosen. Die Klassenliste wird am Gerät als classes.zip gewählt und bleibt dort, die Seite enthält keine Schülerdaten. Mit Link zum Namen-Trainer.",
+    pfad: "werkzeuge/zufallsgenerator.html",
+    sozialform: "Lehrkraft am Beamer, iPad oder Handy",
+    datum: "2026-12-03"
+  },
+  {
+    id: "zufallsgenerator-physik",
+    titel: "Zufallsgenerator – Schüler ziehen, Gruppen auslosen",
+    fach: "physik",
+    stufen: ["sonstiges"],
+    thema: "Werkzeug für Lehrkräfte",
+    beschreibung: "Zufällig Schüler ziehen, Gruppen und Gruppenpuzzle auslosen. Die Klassenliste wird am Gerät als classes.zip gewählt und bleibt dort, die Seite enthält keine Schülerdaten. Mit Link zum Namen-Trainer.",
+    pfad: "werkzeuge/zufallsgenerator.html",
+    sozialform: "Lehrkraft am Beamer, iPad oder Handy",
+    datum: "2026-12-03"
+  },
+  {
     id: "gps-uhren",
     titel: "GPS braucht Einstein – Uhren im Satelliten",
     fach: "physik",
