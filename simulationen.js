@@ -276,6 +276,19 @@ window.SIMULATIONEN = [
     datum: "2026-09-30"
   },
   {
+    id: "tracker-tutorial",
+    titel: "Tracker: Videoanalyse im Browser",
+    fach: "physik",
+    stufen: ["E"],
+    thema: "Mechanik · Dynamik",
+    beschreibung: "Anleitung zu Tracker Online: Video öffnen, Maßstab und Koordinatensystem setzen, Punkte von Hand oder automatisch verfolgen, Abstände messen, Daten exportieren. Mit Übungsvideo und Selbstkontrolle, ohne Vorgaben zum Experiment.",
+    pfad: "sims/physik/tracker-tutorial/",
+    vorschau: "sims/physik/tracker-tutorial/vorschau.png",
+    sozialform: "Einzel- und Partnerarbeit, selbstständig",
+    dauer: "ca. 45 min",
+    datum: "2026-12-11"
+  },
+  {
     id: "binomische-formeln",
     titel: "Binomische Formeln entdecken",
     fach: "mathe",

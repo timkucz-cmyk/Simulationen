@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="de" class="plakat kursraum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tracker · Videoanalyse im Browser</title>
+<style>
+/* Tokens aus dem LMG-Designsystem (Werte wie in assets/lmg.css, hier eigenständig);
+   der Plakat-Look (../../plakate/plakat.css) setzt sie dunkel um. */
+:root{
+  --surface-page:#ffffff; --surface-soft:#f6f6f4; --surface-sunken:#ecece8;
+  --fg-1:#17181a; --fg-2:#3d4147; --fg-3:#646a72; --fg-4:#9097a0;
+  --line-1:#e4e5e3; --line-2:#cfd1cf; --line-3:#a8acaa;
+  --physik:#2C5282; --physik-soft:#e8eef5; --physik-line:#b9c8da; --physik-ink:#1d3a5c;
+  --ok:#3f6e3a; --ok-soft:#e7eee5; --warn:#8a6a1e; --warn-soft:#f3ecd9;
+  --radius-sm:4px; --radius-lg:10px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--surface-soft);color:var(--fg-1);
+  font-family:"Source Sans 3",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid var(--physik);outline-offset:3px}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 40px}
+.backlink{display:inline-flex;align-items:center;min-height:44px;color:var(--fg-3);text-decoration:none}
+p,li{text-wrap:pretty}
+.karte{margin:0 0 16px;border:1px solid var(--line-2);background:var(--surface-page)}
+.karte h2{margin:0;padding:12px 16px 10px;border-bottom:1px solid var(--line-1)}
+.karte .in{padding:14px 18px 16px}
+.karte .in>:first-child{margin-top:0}
+.karte .in>:last-child{margin-bottom:0}
+.schritt h2 .nr{color:var(--physik);margin-right:.5em}
+ol,ul{padding-left:1.3em}
+li{margin:.25em 0}
+kbd{font-family:inherit;font-size:.88em;padding:1px 6px;border:1px solid var(--line-3);border-bottom-width:2px;background:var(--surface-sunken);white-space:nowrap}
+.menu{font-weight:700;color:var(--physik-ink);white-space:nowrap}
+.tipp{margin:12px 0 0;padding:10px 14px;border-left:3px solid var(--physik);background:var(--physik-soft)}
+.achtung{margin:12px 0 0;padding:10px 14px;border-left:3px solid var(--warn);background:var(--warn-soft)}
+.achtung b{color:var(--warn)}
+.knoepfe{display:flex;flex-wrap:wrap;gap:12px;margin:4px 0 0}
+a.btn{display:inline-flex;align-items:center;gap:.5em;min-height:48px;padding:8px 18px;text-decoration:none;font-size:16px;text-transform:uppercase}
+a.btn.haupt{background:var(--physik);color:#07090D;border:1px solid var(--physik)}
+a.btn.haupt:hover{color:#07090D;filter:brightness(1.1)}
+.inhalt{columns:2 240px;margin:0;padding-left:1.4em}
+.inhalt a{text-decoration:none}
+.inhalt a:hover{text-decoration:underline}
+details.dahinter,details.lehrkraft{margin-top:12px}
+details summary{cursor:pointer;padding:12px 16px;font-weight:600}
+details .in{padding:0 18px 16px}
+details.lehrkraft dt{font-weight:700;margin-top:8px}
+details.lehrkraft dd{margin:0}
+table.loes{border-collapse:collapse;margin:8px 0}
+table.loes td,table.loes th{border:1px solid var(--line-2);padding:4px 10px;text-align:left}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../plakate/plakat.css">
+<style>html.plakat a.btn.haupt{background:var(--a);border-color:var(--a);color:#07090D}</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top" style="background-image:url(bild.jpg);background-position:right center">
+    <a class="backlink noprint" href="../../../katalog.html?stufe=E&amp;fach=physik">← Alle Simulationen</a>
+    <p class="kicker">Werkzeug · Videoanalyse</p>
+    <h1>Tracker</h1>
+    <p class="daten">KOSTENLOS · IM BROWSER · OHNE INSTALLATION</p>
+    <p class="frage">Wie wird aus einem Video eine Tabelle mit Messwerten?</p>
+    <p class="bildnachweis">Bild: eigene Grafik</p>
+  </header>
+
+  <section class="karte" aria-label="Start">
+    <h2>Los geht’s</h2>
+    <div class="in">
+      <p><b>Tracker</b> ist ein freies Programm für die Videoanalyse in der Physik. Du markierst Punkte im Video, Tracker misst ihre Position in jedem Bild und rechnet daraus Weg, Zeit und Geschwindigkeit. Alle Werte stehen in einer Tabelle und lassen sich weiterverarbeiten.</p>
+      <div class="knoepfe">
+        <a class="btn haupt" href="https://opensourcephysics.github.io/tracker-online/" target="_blank" rel="noopener">Tracker Online öffnen ↗</a>
+        <a class="btn" href="uebungsvideo.mp4" download>Übungsvideo laden</a>
+      </div>
+      <p class="tipp">Öffne Tracker in einem zweiten Tab oder Fenster und lies diese Anleitung daneben. Mit dem blauen Pfeil ganz rechts in der Werkzeugleiste vergrößerst du Tracker auf die ganze Fläche.</p>
+      <p><b>Inhalt</b></p>
+      <ol class="inhalt">
+        <li><a href="#s1">Ein gutes Video aufnehmen</a></li>
+        <li><a href="#s2">Video öffnen</a></li>
+        <li><a href="#s3">Zeitbereich festlegen</a></li>
+        <li><a href="#s4">Maßstab setzen</a></li>
+        <li><a href="#s5">Koordinatensystem</a></li>
+        <li><a href="#s6">Punkte von Hand markieren</a></li>
+        <li><a href="#s7">Automatisch verfolgen</a></li>
+        <li><a href="#s8">Abstand zweier Punkte</a></li>
+        <li><a href="#s9">Diagramm und Tabelle</a></li>
+        <li><a href="#s10">Daten sichern und exportieren</a></li>
+        <li><a href="#s11">Übung mit Selbstkontrolle</a></li>
+        <li><a href="#s12">Wenn etwas nicht klappt</a></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="karte schritt" id="s1">
+    <h2><span class="nr">1</span>Ein gutes Video aufnehmen</h2>
+    <div class="in">
+      <p>Die Auswertung kann nur so gut sein wie das Video. Plant die Aufnahme deshalb vorher.</p>
+      <ul>
+        <li><b>Stativ:</b> Die Kamera darf sich während der Aufnahme nicht bewegen und nicht zoomen.</li>
+        <li><b>Senkrecht von vorn:</b> Die Kamera blickt senkrecht auf die Ebene, in der die Bewegung stattfindet. Schräg gefilmte Strecken erscheinen verkürzt.</li>
+        <li><b>Maßstab im Bild:</b> Ein Gegenstand mit bekannter Länge (Lineal, Meterstab) liegt in derselben Ebene wie die Bewegung und ist gut zu sehen.</li>
+        <li><b>Marker:</b> Punkte, die verfolgt werden sollen, mit einem auffälligen Farbpunkt oder Klebeetikett markieren, der sich deutlich vom Hintergrund abhebt.</li>
+        <li><b>Licht:</b> Hell ausleuchten. Bei wenig Licht verschwimmen schnelle Bewegungen.</li>
+        <li><b>Bildrate:</b> Je schneller sich etwas ändert, desto mehr Bilder pro Sekunde braucht ihr. 50 Bilder pro Sekunde sind ein guter Standard.</li>
+        <li><b>Kurz halten:</b> Nur den Teil filmen, den ihr auswerten wollt, mit einer Sekunde Vorlauf.</li>
+        <li><b>Format:</b> MP4-Datei mit dem Codec H.264. Das können alle Browser abspielen.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="karte schritt" id="s2">
+    <h2><span class="nr">2</span>Video öffnen</h2>
+    <div class="in">
+      <ol>
+        <li>Video auf den Rechner kopieren.</li>
+        <li>Die Videodatei mit der Maus auf die Tracker-Fläche ziehen <i>oder</i> <span class="menu">Datei › Öffne › File Chooser…</span> wählen.</li>
+        <li>Mit der Abspielleiste unten kannst du Bild für Bild vor- und zurückgehen.</li>
+      </ol>
+      <p class="tipp">Tracker Online ist beim ersten Start etwas langsam. Einige Menüpunkte sind noch englisch, der Rest ist deutsch.</p>
+    </div>
+  </section>
+
+  <section class="karte schritt" id="s3">
+    <h2><span class="nr">3</span>Zeitbereich festlegen</h2>
+    <div class="in">
+      <p>Klicke auf das Filmstreifen-Symbol <span class="menu">Clip Einstellungen</span> (links in der Werkzeugleiste). Im Fenster <span class="menu">Clipdaten</span> stellst du ein:</p>
+      <ul>
+        <li><b>Startbild</b> und <b>Endbild:</b> der Bereich, den du auswerten willst.</li>
+        <li><b>Schrittweite:</b> 1 heißt jedes Bild, 2 jedes zweite Bild usw.</li>
+        <li><b>Bildrate:</b> Prüfe, ob sie stimmt (z. B. 50,00 /s). Tracker berechnet daraus die Zeit.</li>
+      </ul>
+      <p class="achtung"><b>Zeitlupe:</b> Bei Zeitlupenvideos speichert das Handy oft eine falsche Bildrate. Tragt dann die tatsächliche Aufnahmerate ein, sonst stimmen alle Zeiten nicht.</p>
+    </div>
+  </section>
+
+  <section class="karte schritt" id="s4">
+    <h2><span class="nr">4</span>Maßstab setzen</h2>
+    <div class="in">
+      <p>Tracker kennt zunächst nur Pixel. Mit dem Maßstab rechnet es in Meter um.</p>
+      <ol>
+        <li><span class="menu">Track › Neu › Kalibrierungswerkzeuge › Kalibrierungsmaßstab</span></li>
+        <li>Ein blauer Stab erscheint. Ziehe seine beiden Enden genau an Anfang und Ende des bekannten Gegenstands. Zum genauen Setzen hilft die Lupe (Zoom in der Werkzeugleiste).</li>
+        <li>Klicke auf die Zahl am Stab (anfangs „1.000 m“), gib die bekannte Länge ein und bestätige mit <kbd>Enter</kbd>.</li>
+      </ol>
+      <p class="achtung"><b>Dezimalpunkt:</b> Tracker erwartet einen Punkt, kein Komma, also <kbd>0.5</kbd> für 0,5 m.</p>
+    </div>
+  </section>
+
+  <section class="karte schritt" id="s5">
+    <h2><span class="nr">5</span>Koordinatensystem</h2>
+    <div class="in">
+      <ol>
+        <li>Klicke auf das rosa Achsenkreuz <span class="menu">Koordinatenachsen un-/sichtbar</span>.</li>
+        <li>Ziehe den Ursprung an eine sinnvolle Stelle, z. B. an den Startpunkt der Bewegung.</li>
+        <li>Ziehe am Ende der x-Achse, um das Achsenkreuz zu drehen, falls die Bewegung nicht waagerecht im Bild liegt.</li>
+      </ol>
+      <p class="tipp">Überlegt vorher, wo der Ursprung liegen soll und in welche Richtung die x-Achse zeigt. Das macht die Daten später leichter lesbar.</p>
+    </div>
+  </section>
+
+  <section class="karte schritt" id="s6">
+    <h2><span class="nr">6</span>Punkte von Hand markieren</h2>
+    <div class="in">
+      <ol>
+        <li><span class="menu">Track › Neu › Punktmasse</span> (sie heißt zunächst „Masse A“).</li>
+        <li>Gehe zum ersten Bild des Zeitbereichs.</li>
+        <li>Halte <kbd>Shift</kbd> gedrückt und klicke auf den Marker. Tracker setzt einen Punkt und springt zum nächsten Bild.</li>
+        <li>Wiederhole das, bis die Bewegung vorbei ist.</li>
+      </ol>
+      <p class="tipp">Über den Namen des Tracks oben links in der Leiste öffnest du sein Menü: Dort kannst du ihn umbenennen, die Farbe ändern oder ihn löschen. Sinnvolle Namen helfen, wenn ihr mehrere Punkte verfolgt.</p>
+    </div>
+  </section>
+
+  <section class="karte schritt" id="s7">
+    <h2><span class="nr">7</span>Automatisch verfolgen (Autotracker)</h2>
+    <div class="in">
+      <p>Bei vielen Bildern übernimmt der Autotracker das Klicken. Er sucht in jedem Bild nach der Stelle, die dem Marker am ähnlichsten sieht.</p>
+      <ol>
+        <li>Punktmasse anlegen (Schritt 6) und zum ersten Bild gehen.</li>
+        <li>Klicke auf das Stern-Symbol <span class="menu">Autotrackerfenster un-/sichtbar</span>.</li>
+        <li>Halte <kbd>Strg</kbd> + <kbd>Shift</kbd> gedrückt und klicke auf die Mitte des Markers. Ein Kreis (das Suchmuster) und ein Rechteck (der Suchbereich) erscheinen.</li>
+        <li>Im Autotracker-Fenster auf <span class="menu">Suchen</span> (Search) klicken. Tracker läuft durch das Video und setzt die Punkte.</li>
+        <li>Kontrolliere das Ergebnis Bild für Bild. Falsche Punkte kannst du mit <kbd>Shift</kbd>-Klick von Hand korrigieren.</li>
+      </ol>
+      <p class="tipp">Der Autotracker arbeitet am besten mit einem kleinen, kontrastreichen Marker, gleichmäßigem Licht und wenig Bewegungsunschärfe.</p>
+    </div>
+  </section>
+
+  <section class="karte schritt" id="s8">
+    <h2><span class="nr">8</span>Abstand zweier Punkte</h2>
+    <div class="in">
+      <p>Manchmal interessiert nicht die Position eines Punkts, sondern wie weit zwei Punkte voneinander entfernt sind, auch wenn sich beide bewegen.</p>
+      <ol>
+        <li>Beide Punkte als eigene Punktmassen verfolgen (Schritt 6 oder 7).</li>
+        <li><span class="menu">Track › Neu › Maßwerkzeuge › Abstand</span></li>
+        <li>Im Menü des Abstand-Werkzeugs (Name oben links anklicken) <span class="menu">Endpunkte anheften…</span> wählen und die beiden Enden an die zwei Punktmassen heften.</li>
+        <li>Das Maßband wandert jetzt mit, seine Länge steht in jedem Bild in der Tabelle.</li>
+      </ol>
+      <p class="tipp">Alternative: Beide Tracks exportieren und die Differenz der Koordinaten in einer Tabellenkalkulation berechnen.</p>
+    </div>
+  </section>
+
+  <section class="karte schritt" id="s9">
+    <h2><span class="nr">9</span>Diagramm und Tabelle</h2>
+    <div class="in">
+      <p>Sobald ein Track Punkte hat, zeigt Tracker rechts ein Diagramm und darunter eine Tabelle.</p>
+      <ul>
+        <li>Klicke auf die Achsenbeschriftung im Diagramm, um eine andere Größe zu wählen, z. B. <i>v<sub>x</sub></i> statt <i>x</i>.</li>
+        <li>Oben im Diagramm bzw. in der Tabelle wählst du, welcher Track angezeigt wird.</li>
+        <li>Über den Knopf <span class="menu">Daten</span> an der Tabelle legst du fest, welche Spalten zu sehen sind.</li>
+        <li>Wird ein Bereich rechts nicht angezeigt: im Menü <span class="menu">Fenster</span> einblenden.</li>
+      </ul>
+      <p class="tipp">Geschwindigkeit und Beschleunigung berechnet Tracker aus den Positionen benachbarter Bilder. Kleine Klickfehler werden dabei stark vergrößert. Wundert euch also nicht über zackige Kurven und überlegt, wie ihr damit umgeht.</p>
+    </div>
+  </section>
+
+  <section class="karte schritt" id="s10">
+    <h2><span class="nr">10</span>Daten sichern und exportieren</h2>
+    <div class="in">
+      <ul>
+        <li><b>Kopieren:</b> In der Tabelle Zeilen markieren (alle: <kbd>Strg</kbd> + <kbd>A</kbd>), Rechtsklick, <span class="menu">Copy Selected Data</span>. Danach in Excel, Numbers oder GeoGebra einfügen.</li>
+        <li><b>Als Datei:</b> <span class="menu">Datei › Export › Datendatei…</span> speichert die Tabelle als Textdatei.</li>
+        <li><b>Projekt speichern:</b> <span class="menu">Datei › Save › Project…</span> speichert Video, Maßstab und alle Tracks in einer Datei (Endung .trz). Später lässt sie sich wieder öffnen.</li>
+      </ul>
+      <p class="achtung"><b>Achtung:</b> Tracker Online speichert nicht automatisch. Schließt ihr den Tab, ist die Arbeit weg.</p>
+      <p class="tipp">Wenn ihr Daten in Excel einfügt: Tracker schreibt Dezimalpunkte. Prüft, ob Excel die Zahlen als Zahlen erkennt, und ersetzt notfalls Punkt durch Komma.</p>
+    </div>
+  </section>
+
+  <section class="karte schritt" id="s11">
+    <h2><span class="nr">11</span>Übung mit Selbstkontrolle</h2>
+    <div class="in">
+      <p>Das <a href="uebungsvideo.mp4" download>Übungsvideo</a> (5 s, 50 Bilder pro Sekunde) zeigt einen roten und einen blauen Punkt. Der gelbe Maßstab ist 50 cm lang. Beide Punkte stehen zuerst still und bewegen sich dann.</p>
+      <ol>
+        <li>Video öffnen, Maßstab setzen, Ursprung an den Startpunkt des blauen Punkts legen.</li>
+        <li>Den blauen Punkt mit dem Autotracker verfolgen, den roten von Hand (jedes fünfte Bild reicht: Schrittweite 5).</li>
+        <li>Lass dir für beide Punkte das <i>x</i>-<i>t</i>-Diagramm anzeigen. Beschreibe die beiden Bewegungen in je einem Satz.</li>
+        <li>Bestimme die Geschwindigkeit des blauen Punkts.</li>
+        <li>Miss den Abstand der beiden Punkte zum Zeitpunkt <i>t</i> = 2,5 s.</li>
+        <li>Exportiere die Daten des blauen Punkts und erstelle das Diagramm in einer Tabellenkalkulation.</li>
+      </ol>
+      <details class="dahinter">
+        <summary>Lösung zum Vergleichen</summary>
+        <div class="in">
+          <table class="loes">
+            <tr><th>Größe</th><th>Wert</th></tr>
+            <tr><td>Start der Bewegung</td><td><i>t</i> = 0,5 s (Bild 25)</td></tr>
+            <tr><td>blauer Punkt</td><td>gleichförmig, <i>v</i> ≈ 0,25 m/s</td></tr>
+            <tr><td>roter Punkt</td><td>wird gleichmäßig schneller, Ende der Bewegung bei <i>t</i> = 4,5 s</td></tr>
+            <tr><td>Abstand bei <i>t</i> = 2,5 s</td><td>≈ 0,33 m</td></tr>
+          </table>
+          <p>Abweichungen von wenigen Prozent sind normal: Sie entstehen beim Setzen des Maßstabs und der Punkte.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="karte schritt" id="s12">
+    <h2><span class="nr">12</span>Wenn etwas nicht klappt</h2>
+    <div class="in">
+      <dl>
+        <dt><b>Das Video öffnet nicht oder bleibt schwarz.</b></dt>
+        <dd>Wahrscheinlich ist es kein MP4 mit H.264 (z. B. iPhone-Videos im HEVC-Format). Auf dem iPhone unter <i>Einstellungen › Kamera › Formate</i> „Maximale Kompatibilität“ wählen oder das Video mit dem kostenlosen Programm HandBrake in MP4 (H.264) umwandeln.</dd>
+        <dt><b>Die Länge des Maßstabs ändert sich nicht.</b></dt>
+        <dd>Dezimalpunkt statt Komma verwenden und mit <kbd>Enter</kbd> bestätigen.</dd>
+        <dt><b>Die Zeiten stimmen nicht.</b></dt>
+        <dd>Bildrate in den <span class="menu">Clip Einstellungen</span> prüfen.</dd>
+        <dt><b>Der Autotracker verliert den Punkt.</b></dt>
+        <dd>Suchmuster neu setzen (<kbd>Strg</kbd> + <kbd>Shift</kbd> + Klick), Marker deutlicher machen oder die fehlenden Bilder von Hand ergänzen.</dd>
+        <dt><b>Alles ist weg.</b></dt>
+        <dd>Projekte regelmäßig mit <span class="menu">Datei › Save › Project…</span> sichern.</dd>
+      </dl>
+      <p>Weitere Hilfe (englisch): <a href="https://opensourcephysics.github.io/tracker-website/" target="_blank" rel="noopener">Tracker-Webseite</a>.</p>
+    </div>
+  </section>
+
+  <details class="lehrkraft"><summary>Für Lehrkräfte</summary><div class="in"><dl>
+    <dt>Zweck</dt><dd>Werkzeug-Anleitung für selbstständige Experimente (E-Phase, Dynamik). Die Seite erklärt nur die Bedienung von Tracker und nimmt bewusst keinen Versuchsaufbau und keine Auswertungsidee vorweg.</dd>
+    <dt>Tracker Online</dt><dd>Freie Software von Open Source Physics (Douglas Brown), läuft im Browser ohne Installation, auch auf Tablets und Chromebooks. Videos werden vom Browser dekodiert: MP4 mit H.264 funktioniert, MOV/HEVC und AVCHD (.MTS) in der Regel nicht. Getestet am 11.12.2026 mit dem Übungsvideo: Laden per Ziehen, Clipdaten, Kalibrierungsmaßstab, Menünamen der deutschen Oberfläche.</dd>
+    <dt>Kamera</dt><dd>Sony α6000: Aufnahmeformat XAVC S HD oder MP4 wählen (beides MP4-Container mit H.264), nicht AVCHD. 50p, Verschlusszeit kurz halten (z. B. 1/500 s, dafür hell ausleuchten), manuellen Fokus und feste Brennweite verwenden.</dd>
+    <dt>Übungsvideo</dt><dd>Synthetisch erzeugt: 1280 × 720, 50 fps, 5 s. Maßstab 50 cm = 400 px. Blau gleichförmig mit 0,25 m/s, rot gleichmäßig beschleunigt mit 0,15 m/s², beide ab <i>t</i> = 0,5 s bis 4,5 s. Abstand bei 2,5 s: √(200² + 170²) px ≈ 262 px ≈ 0,33 m.</dd>
+    <dt>Hinweise</dt><dd>Die Seite speichert und überträgt keine Daten. Videos bleiben auf dem Gerät der Schüler:innen.</dd>
+  </dl></div></details>
+</main>
+<script src="../../../assets/qr-teilen.js" defer></script>
+</body>
+</html>
