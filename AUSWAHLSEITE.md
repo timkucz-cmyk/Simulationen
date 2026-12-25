@@ -80,7 +80,7 @@ in der Spielesammlung und der Lerntheke). Vorlage war der Entwurf
 ├──────────────────────────────────────────────── Haarlinie weiß 14 %
 │ FACHSCHAFT MATHEMATIK UND PHYSIK          ← .st-kicker
 │ Simulationen                              ← .st-titel, 56 px, 700, weiß
-│ Ein, zwei Sätze, was es hier gibt.        ← .st-lead, --fg-5
+│ Eine Zeile, was es hier gibt.              ← .st-lead, --fg-5
 └──── Kopf .st-kopf: Verlauf 115° --mathe-ink → --surface-ink → --physik-ink
   ① In welcher Klassenstufe bist du?       ← .st-schritt.aktiv, .st-nr gefüllt
   │ SEKUNDARSTUFE I ─────────────────        ← .st-gruppe mit Linie
@@ -143,7 +143,7 @@ in der Spielesammlung und der Lerntheke). Vorlage war der Entwurf
 - Themen-Chips als Filter erst ab zwei verschiedenen Themen.
 - Karten-Raster `repeat(auto-fill,minmax(290px,1fr))`. Jede Karte: Vorschaubild 16:10
   (`object-fit:cover; object-position:top`), Themen-Kicker in `--accent-ink`, Titel,
-  Beschreibung (max. 3 Zeilen), Meta-Zeile mit Icons (Sozialform, Dauer).
+  Beschreibung (eine Zeile, höchstens etwa 80 Zeichen; Tim, 25.12.2026), Meta-Zeile mit Icons (Sozialform, Dauer).
 - Fehlt das Vorschaubild, zeigt die Karte das Fach-Symbol auf `--accent-soft`.
 - Badge „NEU“ für Einträge, deren `datum` höchstens 21 Tage zurückliegt. Sortierung:
   neueste zuerst.

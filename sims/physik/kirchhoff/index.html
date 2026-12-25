@@ -186,8 +186,8 @@ footer{color:var(--muted);font-size:.85rem;padding:0 0 30px}
           <g id="gMesh"></g><g id="gWires"></g><g id="gDots"></g><g id="gParts"></g><g id="gSpots"></g><g id="gVm"></g><g id="gPts"></g>
         </svg>
         <div class="legend">
-          <span>◌ Messstelle: antippen, um einen Strommesser einzubauen</span>
-          <span>○ A, B, C …: Messpunkte für den Spannungsmesser</span>
+          <span>◌ Messstelle antippen: Strommesser ein- oder ausbauen</span>
+          <span>○ Zwei Messpunkte antippen: Spannung messen, erst rot, dann schwarz</span>
           <span>Schalter antippen: öffnen/schließen</span>
         </div>
         <div class="readout" id="readout" role="status"></div>
@@ -564,15 +564,7 @@ const TASKS=[
 
 const INTRO=`<section class="task info" id="t-0" data-group="info" aria-labelledby="h-0">
   <h2 id="h-0">So arbeitet ihr</h2>
-  <p>Links seht ihr eine verzweigte Schaltung: eine Spannungsquelle, einen Widerstand R<sub>1</sub> und dahinter mehrere parallele Zweige. Ihr findet heraus, nach welchen Regeln sich <b>Ströme an Verzweigungen</b> und <b>Spannungen in geschlossenen Wegen</b> aufteilen.</p>
-  <h3>Bedienung</h3>
-  <ul>
-    <li><b>Strommesser:</b> Eine gestrichelte Messstelle antippen – dort wird ein Amperemeter in die Leitung eingebaut. Nochmals antippen entfernt es.</li>
-    <li><b>Spannungsmesser:</b> Zwei Messpunkte antippen, zuerst den für die <b>rote</b>, dann den für die <b>schwarze</b> Messspitze. Die Anzeige hat ein Vorzeichen.</li>
-    <li><b>Schalter</b> S<sub>2</sub>, S<sub>3</sub>, S<sub>4</sub> antippen, um einen Zweig zu öffnen oder zu schließen.</li>
-    <li>Mit den Reglern verändert ihr Quellspannung und Widerstände. „Einstellungen übernehmen“ in einem Auftrag stellt alles passend ein.</li>
-    <li>Der <b>Ladungsfluss</b> zeigt, wie schnell sich Ladung in jedem Leitungsstück bewegt.</li>
-  </ul>
+  <p>Findet die Regeln für <b>Ströme an Verzweigungen</b> und <b>Spannungen in Maschen</b>.</p>
   <h3>Ablauf</h3>
   <p>Messwerte eintragen und prüfen, Ergebnis formulieren und prüfen – dann ist der Auftrag geschafft. Auftrag 4 und die Vertiefungen sind freiwillig. Dezimalzahlen könnt ihr mit Komma oder Punkt eingeben, Stromstärken in Ampere.</p>
   <div class="actions noprint"><button class="btn" type="button" data-go="1">Los geht’s mit Auftrag 1</button></div>

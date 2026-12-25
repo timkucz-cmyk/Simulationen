@@ -152,6 +152,7 @@ label.ta{display:block;font-weight:700;margin:12px 0 4px}
 .muster{display:none;margin-top:10px;padding:10px 14px;border-left:5px solid var(--lamp);background:var(--lamp-soft);border-radius:0 10px 10px 0}
 .muster.on{display:block}
 
+details.bedienung summary{cursor:pointer;font-weight:700;padding:8px 0}
 details.zusatz{margin-top:24px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper)}
 details.zusatz summary{cursor:pointer;padding:10px 14px;font-weight:700;list-style:none}
 details.zusatz summary::-webkit-details-marker{display:none}
@@ -479,17 +480,15 @@ function stationHTML(st){
 
 const INTRO = `<section class="station info" id="st-0" data-group="info" aria-labelledby="h-0">
   <h2 id="h-0">So arbeitet ihr</h2>
-  <p>Ihr untersucht zu zweit, wie sich Spannung, Stromstärke und Widerstand in Reihen- und Parallelschaltungen verhalten. Statt echter Geräte nutzt ihr eine Simulation. Jede geschaffte Station bringt oben eine Lampe zum Leuchten.</p>
-  <h3>Ablauf je Station</h3>
-  <p>Messwerte eintragen und prüfen, Ergebnis formulieren und prüfen – dann leuchtet die Lampe. Wer schneller ist, bearbeitet die <b>Vertiefung</b> oder die Knobelstation 8.</p>
-  <h3>Simulation bedienen</h3>
+  <p>Messen → prüfen → Ergebnis formulieren: Lampe leuchtet. Schneller fertig: <b>Vertiefung</b> oder Station 8.</p>
+  <details class="bedienung"><summary>Simulation bedienen (Bildschirm „Labor“)</summary>
   <ul>
-    <li>Öffnet die Simulation (Button oben) und wählt den Bildschirm <b>„Labor“</b>. Nur dort lassen sich Batteriespannung und Widerstände einstellen.</li>
-    <li>Bauteile aus der Leiste in die Arbeitsfläche ziehen und die Enden aneinanderziehen, bis sie verbunden sind.</li>
-    <li>Bauteil antippen: Unten erscheint ein Regler für Spannung bzw. Widerstand.</li>
-    <li><b>Voltmeter:</b> rote und schwarze Messspitze an die beiden Anschlüsse des Bauteils halten. <b>Amperemeter:</b> auf die Leitung an der Messstelle setzen bzw. in die Leitung einbauen.</li>
-    <li>Das Häkchen bei <b>„Werte“</b> bleibt während der Simulationen ausgeschaltet – Spannungen und Stromstärken bestimmt ihr mit den Messgeräten.</li>
-  </ul>
+    <li>Simulation öffnen (Button oben), Bildschirm <b>„Labor“</b>: nur dort sind Spannung und Widerstände einstellbar</li>
+    <li>Bauteile aus der Leiste ziehen, Enden verbinden</li>
+    <li>Bauteil antippen: Regler für Spannung oder Widerstand</li>
+    <li><b>Voltmeter:</b> Messspitzen an beide Anschlüsse halten; <b>Amperemeter:</b> auf die Leitung setzen oder einbauen</li>
+    <li>Häkchen bei <b>„Werte“</b> bleibt aus: selbst messen</li>
+  </ul></details>
   <h3>Hinweis zur Genauigkeit</h3>
   <p>Beim Prüfen werden kleine Abweichungen (bis etwa 4 %) akzeptiert. Dezimalzahlen könnt ihr mit Komma oder Punkt eingeben.</p>
   <div class="actions noprint"><button class="btn" type="button" data-go="1">Los geht's mit Station 1</button></div>
