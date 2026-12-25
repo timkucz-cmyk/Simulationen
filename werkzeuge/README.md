@@ -10,7 +10,8 @@ ausgewählt (`classes.zip` aus OneDrive oder am PC der Ordner `classes`) und nur
 Die ZIP wird ausschließlich im Browser-Speicher dieses Geräts abgelegt. **Nie Klassendaten in dieses Repo legen.**
 
 **Zufallsgenerator (neu 25.12.2026, „Klassenwand“):** Person ziehen, Gruppen (Größe oder Anzahl, Rollen, „Nicht zusammen“), Gruppenpuzzle.
-Name antippen = fehlt. Einstellungen und „Nicht zusammen“-Paare liegen im `localStorage` dieses Geräts (`zufallsgenerator_settings`, `zufallsgenerator_paare`), „Vom Gerät löschen“ entfernt ZIP und Paare.
+Name antippen = fehlt. Einstellungen und „Nicht zusammen“-Paare liegen im `localStorage` dieses Geräts (`zufallsgenerator_settings`, `zufallsgenerator_paare`), „ZIP löschen“ entfernt die ZIP und ihre Paare.
+Ohne ZIP: „Namen eingeben“ (eigene Klassen, `localStorage`-Schlüssel `zufallsgenerator_eigene`, nur auf dem Gerät) oder „Nur Nummern“ (wird nicht gespeichert).
 
 **Quelle:** `OneDrive/Schule/2627/Namenstrainer/` (dort auch `Klassen-ZIP erstellen.cmd`).
 Änderungen dort machen und hierher kopieren.

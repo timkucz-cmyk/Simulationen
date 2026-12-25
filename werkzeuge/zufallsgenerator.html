@@ -96,6 +96,7 @@
   #start h1{margin:0;font-size:clamp(34px,6vw,56px);font-weight:900;line-height:1.05}
   #start .reihe{flex-wrap:wrap;justify-content:center;gap:12px}
   #start .k{min-height:72px;min-width:96px;padding:0 26px;font-size:24px;border-radius:16px}
+  #start .neben .k{min-height:52px;padding:0 18px;font-size:18px;border-radius:12px}
   .klein{font-size:15px;color:var(--leise);margin:0}
 
   /* Optionen */
@@ -114,6 +115,13 @@
   .blatt select,.blatt input[type=text],.blatt textarea,#nachWer{min-height:48px;border:1px solid var(--linie);border-radius:10px;background:var(--grund);padding:8px 10px;font-size:17px;width:100%}
   .blatt textarea{min-height:140px;resize:vertical}
   #nachWer{width:auto;max-width:160px}
+  .blatt .k.breit{width:100%;min-height:56px;font-size:20px}
+  .blatt input[type=number]{width:110px;min-height:56px;border:1px solid var(--linie);border-radius:10px;background:var(--grund);font-size:26px;font-weight:800;text-align:center}
+  .blatt #eigNamen{min-height:min(34vh,340px)}
+  #eigSpalten .k{padding:0 9px;font-size:15px;min-height:44px}
+  #eigSpeichern{position:sticky;bottom:12px}
+  #eigSpeichern:disabled{opacity:1;background:var(--flaeche-3);color:var(--leise)}
+  #eigVorschau{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;color:var(--text-2)}
   .paarwahl{display:grid;grid-template-columns:1fr 1fr 48px;gap:8px}
   .paarwahl .k{padding:0}
   details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--rot-text)}
@@ -125,6 +133,8 @@
 
   @media (max-width:1099px){ #klassen{display:none} #klasseKnopf{display:inline-flex} }
   @media (max-width:600px){
+    .blatt{gap:16px} .blatt #eigNamen{min-height:30vh}
+
     #buehne{padding:calc(8px + env(safe-area-inset-top)) 10px 6px;gap:6px}
     #streifen{height:64px;grid-template-columns:58px 1fr 48px;padding:0 4px 0 10px;border-radius:12px}
     #zaehler{font-size:16px}
@@ -199,8 +209,13 @@
         <h1 id="startTitel">Zufallsgenerator</h1>
         <div class="reihe" id="startKlassen" hidden></div>
         <div class="reihe" id="startLaden">
-          <button class="k rot" type="button" data-lade="zip">Klassen-ZIP wählen</button>
-          <button class="k" type="button" data-lade="ordner">Ordner wählen</button>
+          <button class="k rot" type="button" data-neu>Namen eingeben</button>
+          <button class="k rot" type="button" data-lade="zip">ZIP wählen</button>
+        </div>
+        <div class="reihe neben">
+          <button class="k" type="button" id="startNeu" data-neu hidden>Neue Klasse</button>
+          <button class="k" type="button" id="startOrdner" data-lade="ordner">Ordner wählen</button>
+          <button class="k" type="button" data-anzahl>Nur Nummern</button>
         </div>
         <p class="klein" id="startHinweis">Die Namen bleiben auf diesem Gerät.</p>
       </div>
@@ -233,7 +248,39 @@
   <header><h2>Klasse</h2><button class="k" type="button" data-zu aria-label="Schließen"><svg class="i"><use href="#i-zu"/></svg></button></header>
   <div class="reihe" id="klassenListe"></div>
   <label class="schalter">Klassen kombinieren<input type="checkbox" class="kombi"></label>
+  <section>
+    <h3>Eigene Klassen</h3>
+    <div id="eigListe"></div>
+    <div class="reihe">
+      <button class="k" type="button" data-neu><svg class="i"><use href="#i-plus"/></svg>Neue Klasse</button>
+      <button class="k" type="button" data-anzahl>Nur Nummern</button>
+    </div>
+  </section>
 </div></dialog>
+
+<dialog id="eigBlatt" aria-labelledby="eigTitel"><form class="blatt" id="eigForm" method="dialog">
+  <header><h2 id="eigTitel"></h2><button class="k" type="button" data-zu aria-label="Schließen"><svg class="i"><use href="#i-zu"/></svg></button></header>
+  <section><h3><label for="eigName">Klasse</label></h3>
+    <input type="text" id="eigName" maxlength="20" placeholder="7a" autocomplete="off"></section>
+  <section><h3><label for="eigNamen">Namen</label></h3>
+    <textarea id="eigNamen" placeholder="Mira&#10;Jonte&#10;Ben&#10;… Vorname genügt" autocomplete="off" autocapitalize="words" spellcheck="false"></textarea>
+    <p class="klein" id="eigVorschau" aria-live="polite"></p>
+    <div class="reihe" id="eigSpalten" hidden>
+      <button class="k" type="button" data-spalten="nv">Nachname zuerst</button>
+      <button class="k" type="button" data-spalten="vn">Vorname zuerst</button>
+      <button class="k" type="button" data-spalten="einzeln">Einzeln</button>
+    </div>
+    </section>
+  <button class="k rot breit" type="submit" id="eigSpeichern">Speichern</button>
+  <p class="klein">Bleibt auf diesem Gerät.</p>
+  <button class="k" type="button" id="eigLoeschen">Klasse löschen</button>
+</form></dialog>
+
+<dialog id="zahlBlatt" aria-label="Nur Nummern"><form class="blatt" id="zahlForm" method="dialog">
+  <header><h2>Wie viele?</h2><button class="k" type="button" data-zu aria-label="Schließen"><svg class="i"><use href="#i-zu"/></svg></button></header>
+  <div class="reihe"><input type="number" id="zahlFeld" min="2" max="99" value="24" inputmode="numeric" aria-label="Anzahl"></div>
+  <button class="k rot breit" type="submit">Los</button>
+</form></dialog>
 
 <dialog id="optBlatt" aria-label="Optionen"><div class="blatt">
   <header><h2>Optionen</h2><button class="k" type="button" data-zu aria-label="Schließen"><svg class="i"><use href="#i-zu"/></svg></button></header>
@@ -268,9 +315,10 @@
     <h3>Klassen</h3>
     <label class="schalter">Klassen kombinieren<input type="checkbox" class="kombi"></label>
     <div class="reihe">
+      <button class="k" type="button" id="eigVerwalten">Eigene Klassen</button>
       <button class="k" type="button" data-lade="zip">ZIP wählen</button>
       <button class="k" type="button" data-lade="ordner">Ordner wählen</button>
-      <button class="k" type="button" id="loeschen" hidden>Vom Gerät löschen</button>
+      <button class="k" type="button" id="loeschen" hidden>ZIP löschen</button>
     </div>
     <p class="klein" id="quelle"></p>
   </section>
@@ -278,6 +326,7 @@
     <details><summary>Hilfe</summary><ul>
       <li>Name antippen: Person fehlt.</li>
       <li>In den Gruppen: zwei Namen nacheinander antippen oder ziehen, um zu tauschen.</li>
+      <li>Namen eingeben: eine Zeile je Name oder eine Liste einfügen, z. B. aus Excel oder IServ.</li>
       <li>iPad/iPhone: <code>classes.zip</code> aus OneDrive wählen. PC: auch der Ordner <code>classes</code> geht.</li>
     </ul></details>
     <a class="k" href="trainer.html">Namen-Trainer</a>
@@ -292,7 +341,10 @@
   "use strict";
 
   const state = {
-    classes: {},                 // classId -> {students: [...]}
+    classes: {},                 // classId -> {students: [...]}, zusammengeführt aus:
+    zip: {},                     //   ZIP oder Ordner
+    eigene: [],                  //   eingetippt: [{name, namen: [...]}]
+    nummern: 0,                  //   nur Nummern, wird nicht gespeichert
     selectedClassIds: new Set(),
     kombi: false,                // mehrere Klassen gleichzeitig
     roster: [],
@@ -317,7 +369,7 @@
   const el = (id) => document.getElementById(id);
   const alle = (sel) => Array.from(document.querySelectorAll(sel));
   const icon = (n) => `<svg class="i"><use href="#i-${n}"/></svg>`;
-  const SETTINGS = "zufallsgenerator_settings", PAARE = "zufallsgenerator_paare";
+  const SETTINGS = "zufallsgenerator_settings", PAARE = "zufallsgenerator_paare", EIGENE = "zufallsgenerator_eigene";
 
   function escapeHtml(str) {
     return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -331,10 +383,11 @@
     return a;
   }
   const shortName = (s) => `${s.vorname || ""} ${(s.nachname || "").charAt(0)}${s.nachname ? "." : ""}`.trim();
-  const schluessel = (s) => `${s.classId}|${s.nachname}|${s.vorname}`;
+  const schluessel = (s) => `${s.eigen || s.classId}|${s.nachname}|${s.vorname}`;
   const anwesend = () => state.roster.filter((s) => !state.fehlt.has(s.id));
   let meldeUhr;
   function melde(text) {
+    (document.querySelector("dialog[open]") || document.body).appendChild(el("meldung"));   // sonst hinter dem Dialog
     el("meldung").textContent = text;
     el("meldung").hidden = false;
     clearTimeout(meldeUhr);
@@ -369,11 +422,181 @@
       classes[id] = { students };
     }
     if (!Object.keys(classes).length) throw new Error("Keine Klasse gefunden");
-    Object.values(state.classes).forEach((c) => c.students.forEach((s) => s.photoUrl && URL.revokeObjectURL(s.photoUrl)));
-    state.classes = classes;
+    Object.values(state.zip).forEach((c) => c.students.forEach((s) => s.photoUrl && URL.revokeObjectURL(s.photoUrl)));
+    state.zip = classes;
+    zusammenfuehren();
     state.selectedClassIds.clear();
     state.fehlt.clear();
     restoreSelection();
+  }
+
+  // ---------- Eigene Klassen und Nummern ----------
+  // Liegen im localStorage unter eigenem Schlüssel; die gespeicherte ZIP (IndexedDB) bleibt unberührt.
+
+  const nummernId = () => `1–${state.nummern}`;
+  const eigeneId = (k) => state.zip[k.name] ? `${k.name} (eigene)` : k.name;
+
+  function zusammenfuehren() {
+    const bau = (id, namen, eigen) => ({ students: namen.map((vorname, i) => ({ vorname, nachname: "", id: `${id}||${vorname}|${i}`, classId: id, eigen, photoUrl: null })) });
+    state.classes = Object.assign({}, state.zip);
+    state.eigene.forEach((k) => { const id = eigeneId(k); state.classes[id] = bau(id, eindeutig(k.namen), k.name); });
+    if (state.nummern) state.classes[nummernId()] = bau(nummernId(), Array.from({ length: state.nummern }, (_, i) => String(i + 1)));
+  }
+
+  // Gleiche Namen bekommen eine Nummer: Ben 1, Ben 2
+  function eindeutig(namen) {
+    const klein = (n) => n.toLocaleLowerCase("de"), zahl = {}, belegt = new Set(namen.map(klein)), nr = {};
+    namen.forEach((n) => { zahl[klein(n)] = (zahl[klein(n)] || 0) + 1; });
+    return namen.map((n) => {
+      const k = klein(n);
+      if (zahl[k] === 1) return n;
+      let neu;
+      do { nr[k] = (nr[k] || 0) + 1; neu = `${n} ${nr[k]}`; } while (belegt.has(klein(neu)));
+      return neu;
+    });
+  }
+
+  // Liest getippte oder eingefügte Listen. spalten: "nv" | "vn" | "einzeln" | "" (selbst erkennen)
+  function leseNamen(text, spalten) {
+    const putz = (t) => t.normalize("NFC").replace(/[\u200B-\u200F\u2060\uFEFF]/g, "").replace(/["“”„]/g, "")
+      .replace(/\s+/g, " ").trim().replace(/^\d+\s*[.)]\s*/, "").slice(0, 40).trim();
+    const zeilen = text.split(/\r\n|\r|\n/)
+      .map((z) => z.split(/[,;\t]/).map(putz).filter((t) => t && !/^\d+$/.test(t)))
+      .filter((z) => z.length);
+    let kopf = null;
+    if (zeilen.length > 1 && zeilen[0].every((t) => /^(vorname|rufname|nachname|familienname|name|klasse|nr\.?)$/i.test(t)))
+      kopf = zeilen.shift().filter((t) => !/^nr/i.test(t));
+    const breite = zeilen.length ? zeilen[0].length : 0;
+    const tabelle = zeilen.length >= 2 && breite >= 2 && zeilen.every((z) => z.length === breite);
+    let iN = 0, iV = 1;
+    if (kopf && tabelle) {
+      const v = kopf.findIndex((t) => /^(vorname|rufname)$/i.test(t)), n = kopf.findIndex((t) => /^(nachname|familienname|name)$/i.test(t));
+      if (v >= 0 && n >= 0 && v < breite && n < breite) { iV = v; iN = n; } else kopf = null;
+    } else kopf = null;
+    if (!tabelle) spalten = "einzeln";
+    else if (!spalten) spalten = kopf ? (iV < iN ? "vn" : "nv") : zeilen.length >= 3 && (breite === 2 || text.includes("\t")) ? "nv" : "einzeln";
+    else if (spalten !== "einzeln") { const a = Math.min(iV, iN), b = Math.max(iV, iN); iV = spalten === "vn" ? a : b; iN = spalten === "vn" ? b : a; }
+    const namen = spalten === "einzeln" ? zeilen.flat() : zeilen.map((z) => `${z[iV]} ${Array.from(z[iN])[0]}.`);
+    return { namen: namen.slice(0, 200), tabelle, spalten };
+  }
+
+  function ladeEigene() {
+    try {
+      const e = JSON.parse(localStorage.getItem(EIGENE) || "[]");
+      if (Array.isArray(e)) state.eigene = e.filter((k) => k && typeof k.name === "string" && Array.isArray(k.namen)).map((k) => ({ name: k.name, namen: k.namen.map(String) }));
+    } catch (e) { /* nichts gespeichert */ }
+  }
+  function saveEigene() {
+    try {
+      if (state.eigene.length) localStorage.setItem(EIGENE, JSON.stringify(state.eigene));
+      else localStorage.removeItem(EIGENE);
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function waehle(id) {
+    alle("dialog[open]").forEach((d) => d.close());
+    Array.from(state.fehlt).forEach((x) => { if (x.startsWith(id + "||")) state.fehlt.delete(x); });
+    state.kombi = false;
+    state.selectedClassIds = new Set(id ? [id] : []);
+    onSelectionChanged();
+  }
+
+  let eigAlt = null, eigSpalten = "", eigStart = "";
+  const eigStand = () => el("eigName").value + "\n" + el("eigNamen").value;
+  const eigVerwerfen = () => eigStand() === eigStart || confirm("Eingabe verwerfen?");
+  function oeffneEigene(k) {
+    eigAlt = k || null;
+    eigSpalten = "";
+    el("eigTitel").textContent = k ? "Klasse ändern" : "Neue Klasse";
+    el("eigName").value = k ? k.name : "";
+    el("eigNamen").value = k ? k.namen.join("\n") : "";
+    el("eigLoeschen").hidden = !k;
+    eigStart = eigStand();
+    vorschau();
+    el("eigBlatt").showModal();
+  }
+  function vorschau() {
+    const e = leseNamen(el("eigNamen").value, eigSpalten), n = e.namen.length;
+    el("eigSpalten").hidden = !e.tabelle;
+    alle("[data-spalten]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.spalten === e.spalten));
+    el("eigVorschau").textContent = n ? `${n} ${n === 1 ? "Name" : "Namen"}: ${eindeutig(e.namen).join(", ")}` : "";
+    el("eigSpeichern").disabled = !n;
+  }
+  function freierName() {
+    for (let i = 1; ; i++) if (!state.classes[`Klasse ${i}`]) return `Klasse ${i}`;
+  }
+  function klasseSpeichern() {
+    const { namen } = leseNamen(el("eigNamen").value, eigSpalten);
+    if (!namen.length) return;
+    const name = el("eigName").value.normalize("NFC").replace(/\|/g, "").replace(/\s+/g, " ").trim() || (eigAlt ? eigAlt.name : freierName());
+    if (state.eigene.some((k) => k !== eigAlt && k.name === name) || (state.zip[name] && !(eigAlt && eigAlt.name === name)) || (state.nummern && name === nummernId())) {
+      melde(`„${name}“ gibt es schon.`);
+      return;
+    }
+    const idAlt = eigAlt && eigeneId(eigAlt), nameAlt = eigAlt && eigAlt.name;
+    if (eigAlt) { eigAlt.name = name; eigAlt.namen = namen; } else state.eigene.push(eigAlt = { name, namen });
+    const id = eigeneId(eigAlt);
+    zusammenfuehren();
+    // Paare mit umbenennen; Paare mit gestrichenen Namen entfallen
+    if (idAlt) {
+      const da = new Set(state.classes[id].students.map(schluessel));
+      state.paare = state.paare
+        .map((p) => p.map((s) => (s.startsWith(nameAlt + "||") ? name + s.slice(nameAlt.length) : s)))
+        .filter((p) => p.every((s) => !s.startsWith(name + "||") || da.has(s)));
+      savePaare();
+      Array.from(state.fehlt).forEach((x) => { if (x.startsWith(idAlt + "||")) state.fehlt.delete(x); });
+    }
+    const ok = saveEigene();
+    waehle(id);
+    if (!ok) melde("Nicht gespeichert (privater Modus?)");
+  }
+  function klasseLoeschen() {
+    if (!eigAlt || !confirm(`Klasse „${eigAlt.name}“ löschen?`)) return;
+    const vorn = eigAlt.name + "||";
+    state.eigene = state.eigene.filter((k) => k !== eigAlt);
+    state.paare = state.paare.filter((p) => !p.some((s) => s.startsWith(vorn)));
+    savePaare();
+    saveEigene();
+    zusammenfuehren();
+    waehle("");
+  }
+
+  alle("[data-neu]").forEach((b) => b.addEventListener("click", () => oeffneEigene()));
+  el("eigNamen").addEventListener("input", vorschau);
+  alle("[data-spalten]").forEach((b) => b.addEventListener("click", () => { eigSpalten = b.dataset.spalten; vorschau(); }));
+  el("eigForm").addEventListener("submit", (e) => { e.preventDefault(); klasseSpeichern(); });
+  el("eigLoeschen").addEventListener("click", klasseLoeschen);
+  el("eigBlatt").addEventListener("cancel", (e) => { if (!eigVerwerfen()) e.preventDefault(); });
+  el("eigVerwalten").addEventListener("click", () => { el("optBlatt").close(); el("klassenBlatt").showModal(); });
+
+  alle("[data-anzahl]").forEach((b) => b.addEventListener("click", () => { el("zahlBlatt").showModal(); el("zahlFeld").select(); }));
+  el("zahlForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const n = Math.min(99, Math.max(2, parseInt(el("zahlFeld").value, 10) || 0));
+    el("zahlFeld").value = n;
+    state.nummern = n;
+    if (state.eigene.some((k) => k.name === nummernId()) || state.zip[nummernId()]) { state.nummern = 0; melde("Diese Klasse gibt es schon."); return; }
+    zusammenfuehren();
+    waehle(nummernId());
+  });
+
+  function renderEigene() {
+    const box = el("eigListe");
+    box.innerHTML = "";
+    state.eigene.forEach((k) => {
+      const z = document.createElement("div"), t = document.createElement("span"), b = document.createElement("button");
+      z.className = "paar";
+      t.textContent = `${k.name} (${k.namen.length})`;
+      b.type = "button";
+      b.textContent = "Ändern";
+      b.setAttribute("aria-label", `${k.name} ändern`);
+      b.style.width = "auto";
+      b.addEventListener("click", () => oeffneEigene(k));
+      z.append(t, b);
+      box.appendChild(z);
+    });
   }
 
   function restoreSelection() {
@@ -397,8 +620,11 @@
   // classIds, groupMode, groupNumber und noRepeat wie in der alten Fassung
   function saveSettings() {
     try {
+      // Nummern sind flüchtig: die gemerkte Klasse bleibt dann stehen
+      let classIds = Array.from(state.selectedClassIds).filter((id) => !state.nummern || id !== nummernId());
+      if (!classIds.length && state.selectedClassIds.size) classIds = (JSON.parse(localStorage.getItem(SETTINGS) || "{}") || {}).classIds || [];
       localStorage.setItem(SETTINGS, JSON.stringify({
-        classIds: Array.from(state.selectedClassIds),
+        classIds,
         groupMode: state.groupMode,
         groupNumber: String(state.groupNumber),
         noRepeat: state.noRepeat,
@@ -408,7 +634,8 @@
   }
   function savePaare() {
     try {
-      if (state.paare.length) localStorage.setItem(PAARE, JSON.stringify(state.paare));
+      const fest = state.paare.filter((p) => !state.nummern || !p.some((s) => s.startsWith(nummernId() + "||")));
+      if (fest.length) localStorage.setItem(PAARE, JSON.stringify(fest));
       else localStorage.removeItem(PAARE);
     } catch (e) { /* privater Modus */ }
   }
@@ -464,13 +691,24 @@
 
     el("start").hidden = hat;
     el("startLaden").hidden = geladen;
+    el("startOrdner").hidden = geladen || matchMedia("(pointer: coarse)").matches;
+    el("startNeu").hidden = !geladen;
     el("startHinweis").hidden = geladen;
+    renderEigene();
     el("startKlassen").hidden = !geladen;
     el("startTitel").textContent = geladen ? "Welche Klasse?" : "Zufallsgenerator";
     if (geladen && !hat) klassenKnoepfe(el("startKlassen"));
     el("leiste").hidden = !geladen;
 
     klassenKnoepfe(el("klassen"));
+    const mehr = document.createElement("button");
+    mehr.type = "button";
+    mehr.className = "k";
+    mehr.setAttribute("aria-label", "Klassen verwalten");
+    mehr.title = "Klassen";
+    mehr.innerHTML = icon("plus");
+    mehr.addEventListener("click", () => el("klassenBlatt").showModal());
+    el("klassen").appendChild(mehr);
     klassenKnoepfe(el("klassenListe"), true);
     el("klasseKnopf").textContent = (Array.from(state.selectedClassIds).sort().join(" + ") || "Klasse") + " ▾";
     alle(".kombi").forEach((c) => { c.checked = state.kombi; });
@@ -1247,7 +1485,10 @@
     renderOptionen();
     el("optBlatt").showModal();
   });
-  alle("dialog").forEach((d) => d.addEventListener("click", (e) => { if (e.target === d || e.target.closest("[data-zu]")) d.close(); }));
+  alle("dialog").forEach((d) => d.addEventListener("click", (e) => { 
+    if (d.id === "eigBlatt") { if (e.target.closest("[data-zu]") && eigVerwerfen()) d.close(); return; }   // Tippfehler daneben verwirft keine Liste
+    if (e.target === d || e.target.closest("[data-zu]")) d.close();
+   }));
   el("optBlatt").addEventListener("close", zeige);
 
   el("ohneWdh").addEventListener("change", (e) => { state.noRepeat = e.target.checked; state.drawnIds.clear(); state.jetzt = null; saveSettings(); zeige(); });
@@ -1368,17 +1609,21 @@
     } catch (err) { melde("Fehler: " + err.message); }
   });
   el("loeschen").addEventListener("click", async () => {
-    if (!confirm("Klassen und „Nicht zusammen“-Paare von diesem Gerät löschen?")) return;
+    if (!confirm("Klassen-ZIP und ihre „Nicht zusammen“-Paare von diesem Gerät löschen?")) return;
     try { await zipLoeschen(); } catch (err) { melde("Löschen fehlgeschlagen: " + err.message); return; }
-    try { localStorage.removeItem(PAARE); } catch (err) { /* ignore */ }
+    const eigen = state.eigene.map((k) => k.name + "||");
+    state.paare = state.paare.filter((p) => p.every((s) => eigen.some((e) => s.startsWith(e))));
+    savePaare();
     location.reload();
   });
 
+  ladeEigene();
   (async () => {
     try {
       const gesp = await zipLaden();
-      if (gesp && gesp.blob && !Object.keys(state.classes).length) await zipVerarbeiten(gesp.blob, gesp);
+      if (gesp && gesp.blob && !Object.keys(state.zip).length) await zipVerarbeiten(gesp.blob, gesp);
     } catch (err) { /* kein gespeicherter Stand */ }
+    if (state.eigene.length && !Object.keys(state.classes).length) { zusammenfuehren(); restoreSelection(); }
   })();
 })();
 </script>
