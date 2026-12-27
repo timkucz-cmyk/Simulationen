@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="de" class="plakat mathe">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Punkte im Raum · Was das flache Bild verschweigt</title>
+<link rel="stylesheet" href="../../plakate/plakat.css">
+<style>
+/* Plakat-Look; Akzent Mathe = vorhandenes Token --mathe aus plakat.css (Entscheidung Tim offen).
+   Zum Umfärben genügen die vier Werte --a … --a-line. */
+html.plakat.mathe{--a:#FF7A6B;--a-ink:#FFB4AB;--a-soft:#2D1614;--a-line:#6B3029;
+  --k1:#FFC08A;--k2:#8FC1F0;--k3:#C9A8F0}          /* Farben der drei Koordinaten */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Source Sans 3",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+html,body{overflow-x:clip}
+:focus-visible{outline:2px solid var(--a);outline-offset:3px}
+[hidden]{display:none!important}
+p,li{text-wrap:pretty}
+.x{white-space:nowrap}
+.x1{color:var(--k1)}.x2{color:var(--k2)}.x3{color:var(--k3)}
+sub{font-size:.7em;line-height:0}
+
+/* Kopfbild kräftiger als im Plakat-Standard */
+html.plakat.mathe header.top::before{background:linear-gradient(to bottom,rgba(7,9,13,.35) 0%,rgba(7,9,13,0) 30%,rgba(7,9,13,.1) 75%,#07090D 100%),linear-gradient(to right,rgba(7,9,13,.8) 0%,rgba(7,9,13,0) 60%)}
+
+@media (max-width:700px){html.plakat.mathe header.top{background-size:145% auto!important;background-position:97% 20px!important;background-color:#090C12}html.plakat.mathe .kicker{margin-top:calc(71vw + 10px)}}
+
+/* Übersicht: Karten mit gezeichneter Vorschau */
+.stationen{list-style:none;margin:0 0 24px;padding:0;display:grid;gap:16px;grid-template-columns:repeat(5,minmax(0,1fr))}
+html.plakat .stationen a{display:flex;flex-direction:column;height:100%;background:var(--surface-page);border:1px solid var(--line-2);text-decoration:none;color:var(--fg-1)}
+html.plakat .stationen a:hover{border-color:var(--fg-3)}
+.stationen svg{display:block;width:100%;aspect-ratio:59/50;background:var(--surface-soft)}
+.stationen .in{flex:1;display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px}
+.stationen b{font-family:var(--titel);font-size:23px;line-height:1.1}
+.stationen .nr{color:var(--a);margin-right:.35em}
+.stationen .t{font-size:17px;line-height:1.35;color:var(--fg-2)}
+.stationen .zeit{margin-top:auto;padding-top:8px;color:var(--fg-3);font-size:16px}
+.stationen .fertig{color:var(--ok)}
+@media (max-width:1023px){
+  .stationen{grid-template-columns:minmax(0,1fr);gap:10px}
+  html.plakat .stationen a{flex-direction:row}
+  .stationen svg{width:132px;flex:none;aspect-ratio:auto}
+  .stationen .in{padding:12px 16px}
+  .stationen .zeit{padding-top:2px}
+}
+
+/* Station: Zeichenfläche randlos, Bedienfeld rechts */
+html.plakat body.arbeit main.wrap{max-width:none;padding:0}
+.leiste{display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;min-height:64px;padding:0 24px;border-bottom:1px solid var(--line-1)}
+.leiste .zur{display:inline-flex;align-items:center;min-height:44px;font-family:var(--titel);font-weight:600;font-size:16px;text-decoration:none;color:var(--fg-2)!important}
+.leiste h1{flex:1;margin:0;font-family:var(--titel);font-weight:700;font-size:24px;line-height:1.1}
+.leiste nav{display:flex;gap:8px}
+.leiste nav a{display:flex;flex-direction:column;justify-content:center;gap:6px;width:52px;min-height:44px;font-family:var(--titel);font-weight:700;font-size:16px;line-height:1;text-decoration:none;color:var(--fg-3)!important}
+.leiste nav a[aria-current]{color:var(--fg-1)!important}
+.fort{display:block;height:4px;background:var(--line-2)}
+.fort i{display:block;height:4px;width:0;background:var(--ok);transition:width .3s}
+.leiste nav a[aria-current] .fort{background:var(--line-3)}
+.leiste nav a[aria-current] .fort i{background:var(--a)}
+.feld{display:grid;grid-template-columns:minmax(0,1fr)}
+.szene{position:relative;overflow:hidden;background:radial-gradient(ellipse at 48% 45%,#161C26 0%,var(--surface-soft) 78%)}
+.szene svg{display:block;width:100%;height:min(92vw,62vh);user-select:none;-webkit-user-select:none}
+.szene svg:focus-visible{outline-offset:-4px}
+.szene svg.dreh{touch-action:none;cursor:grab}
+.szene svg.dreh:active{cursor:grabbing}
+.szene svg.tipp{cursor:crosshair;touch-action:manipulation}
+.modus{position:absolute;left:24px;top:14px;margin:0;font-family:var(--titel);font-weight:600;font-size:16px;color:var(--fg-3);pointer-events:none}
+.ansichten{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px}
+.ansichten>div{display:flex;flex-wrap:wrap;background:var(--surface-page)}
+.ansichten .btn{margin:0 -1px -1px 0;padding:6px 12px}
+.ansichten p{margin:0;font-size:16px;color:var(--fg-3)}
+.auftrag,.bedien{background:var(--surface-page);padding:16px 16px 0}
+.bedien{padding-bottom:24px}
+.btn{min-height:44px;padding:6px 14px;font-size:16px;cursor:pointer;line-height:1.2}
+html.plakat .btn{letter-spacing:0;font-weight:600}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:disabled:hover{border-color:var(--line-3)!important;color:var(--fg-2)!important}
+html.plakat .btn:hover{border-color:var(--fg-2);color:var(--fg-1)}
+html.plakat.mathe .btn[aria-pressed="true"]{background:var(--fg-2)!important;border-color:var(--fg-2)!important;color:#07090D!important}
+html.plakat .btn.haupt{flex:1 1 100%;min-height:56px;background:var(--a);border-color:var(--a);color:#07090D;font-weight:700;font-size:20px}
+html.plakat .btn.haupt:hover{background:var(--a-ink);color:#07090D}
+html.plakat .btn.haupt:disabled:hover{background:var(--a);color:#07090D!important}
+.zaehler{margin:0;font-family:var(--titel);font-weight:600;font-size:16px;color:var(--fg-3)}
+.chips{display:flex;gap:6px;margin:0 0 10px}
+html.plakat.mathe .chips button{flex:1;min-width:0;height:44px;padding:0;border:0;background:transparent!important;cursor:pointer}
+.chips i{display:block;height:6px;background:var(--line-2)}
+.chips button:hover i{background:var(--fg-3)}
+.chips .ok i{background:var(--ok)}
+.chips [aria-pressed="true"] i{background:var(--a)}
+.auftrag p.frage-t{margin:0 0 8px;font-family:var(--titel);font-weight:700;font-size:27px;line-height:1.18;text-wrap:balance}
+.klein{margin:0 0 16px;font-size:18px;line-height:1.45;color:var(--fg-2)}
+/* Koordinaten als Punktschreibweise P( x₁ | x₂ | x₃ ) */
+.tupel{display:flex;align-items:center;gap:8px;max-width:420px;margin:0 0 20px;font-family:var(--titel);font-weight:600;font-size:44px;line-height:1}
+.tupel>div{flex:1;min-width:0;display:grid;text-align:center;padding-bottom:26px}
+.tupel .n{height:26px;font-size:20px;line-height:1;font-weight:700}
+.tupel sub{line-height:0}
+.tupel button{height:48px;border:1px solid var(--line-2);background:var(--surface-sunken);color:var(--fg-1);font:500 26px/1 var(--titel);cursor:pointer;touch-action:manipulation}
+.tupel button:hover:not(:disabled){border-color:var(--fg-3)}
+.tupel button:disabled{opacity:.35;cursor:default}
+.tupel output{font-size:52px;font-weight:700;line-height:1.35}
+.tupel .strich{color:var(--fg-4);font-weight:500;font-size:38px}
+.tupel.fest{gap:14px}.tupel.fest>div{flex:none;padding:0}
+.reihe{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.reihe .btn:not(.haupt){flex:1}
+.wahl{display:grid;margin:0 0 12px;border-top:1px solid var(--line-2)}
+html.plakat.mathe .wahl .btn{display:flex;align-items:center;gap:14px;min-height:50px;padding:5px 0;border:0;border-bottom:1px solid var(--line-2);text-align:left;font-family:inherit;font-size:18px;color:var(--fg-1)}
+.wahl .btn::before{content:"";flex:none;width:18px;height:18px;border:2px solid var(--fg-4);border-radius:50%}
+.wahl .btn:hover:not(:disabled)::before{border-color:var(--fg-1)}
+html.plakat.mathe .wahl .btn.richtig{color:var(--ok)!important;opacity:1}
+.wahl .btn.richtig::before{border-color:var(--ok);background:var(--ok);box-shadow:inset 0 0 0 3px var(--surface-page)}
+html.plakat.mathe .wahl .btn.falsch{color:var(--warn)!important;opacity:1;text-decoration:line-through}
+.wahl .btn.falsch::before{border-color:var(--warn)}
+html.plakat.mathe .meldung{padding:12px 16px;margin:0 0 12px;border-left:0;font-size:17px;line-height:1.4}
+.klein:empty{display:none}
+.meldung:empty{display:none}
+.gefunden{margin:0 0 16px;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 16px;font-family:var(--titel);font-weight:700;font-size:20px;color:var(--ok)}
+.heft{border-top:1px solid var(--line-2);padding:16px 0 0}
+.heft h2{margin:0 0 6px;font-family:var(--titel);font-size:20px}
+.heft p{margin:0 0 6px}.heft p:last-child{margin:0}
+@media (max-width:600px){.leiste{padding:0 16px;gap:0 14px}.leiste h1{font-size:20px}.leiste nav{width:100%;padding-bottom:6px}.leiste nav a{flex:1;width:auto}.modus{left:16px;top:8px}}
+@media (min-width:900px){
+  .feld{grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto 1fr;min-height:calc(100vh - 65px);min-height:calc(100dvh - 65px)}
+  .szene{grid-column:1;grid-row:1/3;position:sticky;top:0;align-self:start;height:calc(100vh - 65px);height:calc(100dvh - 65px)}
+  .szene svg{height:100%}
+  .ansichten{position:absolute;left:24px;bottom:24px;right:24px;padding:0;pointer-events:none}
+  .ansichten>*{pointer-events:auto}
+  .auftrag,.bedien{grid-column:2;padding-left:24px;padding-right:24px;border-left:1px solid var(--line-1)}
+  .auftrag{grid-row:1;padding-top:20px}
+  .bedien{grid-row:2;display:flex;flex-direction:column}
+}
+details.lehrkraft summary{cursor:pointer;padding:0 14px}
+details.lehrkraft .in{padding:0 16px 14px}
+details.lehrkraft dl{margin:0}
+details.lehrkraft dt{font-weight:700;margin-top:10px}
+details.lehrkraft dd{margin:0;max-width:85ch}
+svg text{font-family:"Barlow","Bahnschrift","Arial Narrow",system-ui,sans-serif;font-weight:600;paint-order:stroke;stroke:#07090D;stroke-width:4px;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<main class="wrap">
+<div id="start">
+  <header class="top" style="background-image:url(bild.jpg);background-position:right center">
+    <a class="backlink noprint" href="../../../katalog.html?stufe=E&amp;fach=mathe">← Alle Simulationen</a>
+    <p class="kicker">Analytische Geometrie</p>
+    <h1>Punkte im Raum</h1>
+    <p class="daten">3 KOORDINATEN · 2 DIMENSIONEN IM HEFT</p>
+    <p class="frage">Was verschweigt dir ein flaches Bild vom Raum?</p>
+    <p class="bildnachweis">Zweimal dieselbe Würfelkette · eigene Grafik</p>
+  </header>
+  <ol class="stationen" id="liste"></ol>
+  <details class="lehrkraft"><summary>Für Lehrkräfte</summary><div class="in"><dl>
+    <dt>Zweck</dt><dd>Einstieg in die Analytische Geometrie (E): Orientierung im räumlichen Koordinatensystem, Punkte mit Hilfslinien ablesen und einzeichnen, Mehrdeutigkeit des Schrägbilds erfahren, dem Augenschein misstrauen und ihn prüfen.</dd>
+    <dt>Vorwissen</dt><dd>Ebenes Koordinatensystem mit negativen Zahlen, Quader im Schrägbild, Vierecksarten. Vektoren, Abstandsformel und Skalarprodukt werden nicht gebraucht.</dd>
+    <dt>Ablauf</dt><dd>Vorschlag für eine Doppelstunde, Zeiten geschätzt: Station 1 (15 min) und 2 (15 min) allein oder zu zweit, Station 3 (15 min) am Tablet und danach auf Kästchenpapier, Station 4 (15 min) zu zweit, Station 5 (25 min) erst Vermutung, dann Austausch. Für eine Einzelstunde: 1 bis 3; 4 und 5 folgen in der nächsten Stunde. Fall 1 aus Station 5 eignet sich auch als Einstieg am Beamer. Direktsprung mit <code>#station1</code> bis <code>#station5</code>.</dd>
+    <dt>Darstellung</dt><dd>Schrägbild wie im Skript und in der Lerntheke: x₁ nach vorn unter 45°, eine Kästchendiagonale = 1 LE; x₂ und x₃: zwei Kästchen = 1 LE. In diesem Bild fallen alle Punkte zusammen, die sich um Vielfache von (2 | 1 | 1) unterscheiden. Beim Drehen geht das Schrägbild in eine senkrechte Parallelprojektion mit derselben Blickrichtung über. In Station 2, 3 und 5 ist das Drehen erst nach der eigenen Antwort frei.</dd>
+    <dt>Rückmeldungen</dt><dd>Erkannt werden: vertauschte Koordinaten, Vorzeichenfehler, direkt an den Achsen abgelesene Werte (x₁ ignoriert), falsche Einheit auf der x₁-Achse sowie Punkte, die nur im Bild richtig liegen.</dd>
+    <dt>Gesprächsimpulse</dt><dd>Warum reichen zwei Angaben im Bild nicht für drei Koordinaten? Welche Eigenschaften bleiben im Bild erhalten (Parallelität, Teilverhältnisse), welche nicht (Winkel, Längen)? Warum ist Fall 3 aus Station 5 trotzdem ein echtes Rechteck?</dd>
+    <dt>Daten</dt><dd>Es wird nichts gespeichert oder übertragen; nach dem Neuladen beginnt der Fortschritt von vorn.</dd>
+  </dl></div></details>
+</div>
+<div id="station" hidden></div>
+</main>
+<script>
+'use strict';
+/* ===KERN=== Rechnungen ohne DOM (werden von tests geprüft) */
+const RAD=Math.PI/180;
+const add=(a,b)=>a.map((v,i)=>v+b[i]), sub=(a,b)=>a.map((v,i)=>v-b[i]), mul=(a,k)=>a.map(v=>v*k);
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], len=a=>Math.sqrt(dot(a,a));
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const eq=(a,b)=>a.every((v,i)=>Math.abs(v-b[i])<1e-9);
+/* Schrägbild: x₁-Einheit = eine Kästchendiagonale (Kästchen 0,5 LE) */
+const bild=p=>[p[1]-p[0]/2,p[2]-p[0]/2];
+const winkel=(a,b)=>Math.acos(dot(a,b)/len(a)/len(b))/RAD;
+const zahl=v=>String(v).replace('-','−').replace('.',',');
+const koord=(n,p)=>`${n}(${p.map(zahl).join(' | ')})`;
+/* Blickrichtung (2|1|1) des Schrägbilds als Drehwinkel der Kamera */
+const SB={th:Math.atan2(1,2)/RAD,el:Math.asin(1/Math.sqrt(6))/RAD,mix:1};
+function kamera(c){
+  const s=Math.sin(c.th*RAD),k=Math.cos(c.th*RAD),se=Math.sin(c.el*RAD),ce=Math.cos(c.el*RAD),m=c.mix,n=1-m;
+  return [[-s*n-.5*m,k*n+m,0],[-se*k*n-.5*m,-se*s*n,ce*n+m]];
+}
+function ansichtVon(n){               // Kamera, die senkrecht auf eine Ebene mit Normale n blickt
+  if(n[2]<0||(n[2]===0&&n[0]<0)) n=mul(n,-1);
+  return {th:Math.atan2(n[1],n[0])/RAD,el:Math.asin(n[2]/len(n))/RAD,mix:0};
+}
+const X=i=>`<span class="x x${i+1}">x<sub>${i+1}</sub></span>`;
+/* Fehlerdiagnose Ablesen: p richtig, q Antwort */
+function diagnose(p,q){
+  if(eq(p,q)) return {ok:true,t:'Richtig.'};
+  const g=bild(p);
+  if(q[0]===0&&eq(bild(q),g)) return {art:'achsen',t:`Du hast P direkt an der ${X(1)}- und der ${X(2)}-Achse abgelesen. Das klappt nur, wenn ${X(0)} = 0 ist.`};
+  if(eq(bild(q),g)) return {art:'bild',t:'Im Bild liegt dein Punkt genau auf P, im Raum aber woanders. Prüfe, wo der Fußpunkt der Hilfslinie liegt.'};
+  for(const [i,j] of [[0,1],[0,2],[1,2]]){const r=q.slice();[r[i],r[j]]=[r[j],r[i]];if(eq(r,p)) return {art:'tausch',t:`${X(i)} und ${X(j)} sind vertauscht.`};}
+  if(q.every((v,i)=>Math.abs(v)===Math.abs(p[i]))) return {art:'vz',t:'Die Beträge stimmen. Prüfe die Vorzeichen.'};
+  if(q[1]===p[1]&&q[2]===p[2]&&(q[0]===2*p[0]||2*q[0]===p[0])) return {art:'einheit',t:`Prüfe die Einheit auf der ${X(0)}-Achse: 1 Einheit ist eine Kästchendiagonale.`};
+  const ri=[0,1,2].filter(i=>p[i]===q[i]);
+  return {art:'sonst',t:ri.length?`${ri.map(X).join(' und ')} ${ri.length>1?'stimmen':'stimmt'} schon. Folge den Hilfslinien noch einmal.`:'Noch nicht. Geh vom Ursprung aus an den Hilfslinien entlang bis P.'};
+}
+/* Fehlerdiagnose Einzeichnen: z = getippte Bildstelle, p = Punkt */
+function diagnoseBild(p,z){
+  if(eq(bild(p),z)) return {ok:true};
+  if(eq([p[1],p[2]],z)) return {art:'x1fehlt',t:`Hier landest du, wenn du ${X(0)} vergisst. Beginne mit ${zahl(p[0])} auf der ${X(0)}-Achse.`};
+  if(eq([p[1]-p[0],p[2]-p[0]],z)) return {art:'einheit',t:`Auf der ${X(0)}-Achse ist 1 Einheit nur eine Kästchendiagonale, nicht zwei.`};
+  if(eq([p[1]+p[0]/2,p[2]+p[0]/2],z)) return {art:'richtung',t:`Positive ${X(0)}-Werte liegen vorn, im Bild links unten. Negative liegen hinten, im Bild rechts oben.`};
+  for(const [i,j] of [[0,1],[0,2],[1,2]]){const r=p.slice();[r[i],r[j]]=[r[j],r[i]];if(eq(bild(r),z)) return {art:'tausch',t:`Das passt zu vertauschten Koordinaten: ${X(i)} und ${X(j)}.`};}
+  return {art:'sonst',t:`Noch nicht. Geh der Reihe nach: erst ${X(0)}, dann ${X(1)}, dann ${X(2)}.`};
+}
+const MIN=[-2,-2,-2],MAX=[6,6,5];
+/* ---- Station 5: Fälle ---- */
+const VIERECK=['Quadrat','Rechteck, aber kein Quadrat','Parallelogramm ohne rechte Winkel','Viereck, das nicht in einer Ebene liegt'];
+const KREIS4=[[0,1],[1,2],[2,3],[3,0]];
+const FAELLE=[
+ {f:'Was für ein Viereck ist ABCD?',o:VIERECK,r:2,p:{A:[0,1,0],B:[2,6,1],C:[4,7,5],D:[2,2,4]},k:KREIS4,normal:true,
+  e:'Im Bild vier rechte Winkel, im Raum keiner: Der Winkel bei A beträgt etwa 59°. Gegenüberliegende Seiten sind parallel, also ist ABCD ein Parallelogramm.'},
+ {f:'Und dieses Viereck?',o:VIERECK,r:0,p:{A:[5,1,2],B:[5,5,2],C:[1,5,2],D:[1,1,2]},k:KREIS4,normal:true,
+  e:'Alle Ecken haben x₃ = 2. Die Seiten verlaufen parallel zur x₁- und x₂-Achse und sind alle 4 Einheiten lang: ein Quadrat.'},
+ {f:'Wieder ein Viereck. Traust du dem Bild?',o:VIERECK,r:1,p:{A:[2,1,1],B:[2,5,1],C:[2,5,4],D:[2,1,4]},k:KREIS4,normal:true,
+  e:'Diesmal täuscht das Bild nicht. Alle Ecken haben x₁ = 2, das Viereck steht parallel zur x₂x₃-Ebene. Solche Flächen zeigt das Schrägbild in wahrer Form: 4 mal 3 Einheiten.'},
+ {f:'Was für ein Viereck ist ABCD?',o:VIERECK,r:3,p:{A:[0,2,1],B:[0,6,1],C:[2,7,5],D:[0,2,4]},k:KREIS4,view:{th:90,el:0,mix:0},
+  e:'A, B und D liegen in der x₂x₃-Ebene (x₁ = 0), C liegt mit x₁ = 2 davor. Das Viereck ist entlang BD geknickt.'},
+ {f:'Schneiden sich die Strecken AB und CD?',o:['Ja, in genau einem Punkt','Nein, sie sind parallel','Nein, sie laufen aneinander vorbei'],r:2,p:{A:[0,1,1],B:[0,7,3],C:[2,3,4],D:[2,7,2]},k:[[0,1],[2,3]],view:{th:0,el:90,mix:0},
+  e:'AB verläuft ganz bei x₁ = 0, CD ganz bei x₁ = 2. Einen gemeinsamen Punkt kann es nicht geben. Am scheinbaren Schnittpunkt liegt CD vor AB.'},
+ {f:'Welche Strecke ist länger?',o:['AB','CD','Beide sind gleich lang'],r:0,p:{A:[5,1,0],B:[0,1,0],C:[0,2,3],D:[0,6,3]},k:[[0,1],[2,3]],view:{th:0,el:90,mix:0},
+  e:'AB ist 5 Einheiten lang, CD nur 4. Strecken in x₁-Richtung erscheinen im Schrägbild verkürzt.'},
+ {f:'Ein Draht ist an den Stellen B und C rechtwinklig geknickt. Welche Form hat er?',o:['Offen, alle Teile in einer Ebene','Geschlossen, ein Dreieck','Offen, nicht in einer Ebene'],r:2,p:{A:[0,2,1],B:[6,2,1],C:[6,5,1],D:[6,5,4]},k:[[0,1],[1,2],[2,3]],view:{th:62,el:28,mix:0},versteckt:['A','D'],
+  e:'Anfang A(0 | 2 | 1) und Ende D(6 | 5 | 4) liegen im Bild übereinander, im Raum weit auseinander. Drei Drahtstücke, drei verschiedene Achsenrichtungen: Der Draht ist offen und liegt in keiner Ebene.'}
+];
+/* ---- Station 1 ---- */
+const nullen=p=>p.filter(v=>v===0).length;
+const S1=[
+ {t:`Stelle P(3 | 4 | 2) ein. Verfolge den Weg vom Ursprung zu P.`,c:p=>eq(p,[3,4,2]),h:'Noch nicht. Die erste Zahl gehört zu x₁, die zweite zu x₂, die dritte zu x₃.',e:'Erst 3 nach vorn, dann 4 nach rechts, dann 2 nach oben.'},
+ {t:`Verändere nur ${X(2)}, bis P(3 | 4 | …) in der x₁x₂-Ebene liegt.`,start:[3,4,2],eb:0,c:p=>eq(p,[3,4,0]),h:p=>p[0]!==3||p[1]!==4?'x₁ = 3 und x₂ = 4 sollen bleiben.':'P schwebt noch über oder unter der Ebene.',e:'In der x₁x₂-Ebene ist x₃ = 0.'},
+ {t:`Lege P auf die ${X(1)}-Achse, aber nicht in den Ursprung.`,start:[2,3,1],c:p=>p[0]===0&&p[2]===0&&p[1]!==0,h:p=>nullen(p)===3?'Das ist der Ursprung.':'P liegt noch neben der x₂-Achse. Schau von oben und von vorn.',e:'Auf der x₂-Achse sind x₁ und x₃ gleich 0.'},
+ {t:`Lege P in die x₂x₃-Ebene, aber auf keine Achse.`,start:[4,1,1],eb:2,c:p=>p[0]===0&&p[1]!==0&&p[2]!==0,h:p=>p[0]!==0?'P liegt noch vor oder hinter der Ebene. Schau von rechts.':'P liegt in der Ebene, aber auf einer Achse.',e:'In der x₂x₃-Ebene ist x₁ = 0. Es fehlt immer die Koordinate, die nicht im Namen der Ebene steht.'},
+ {t:`Lege P hinter die x₂x₃-Ebene und zugleich unter die x₁x₂-Ebene.`,start:[2,3,2],c:p=>p[0]<0&&p[2]<0,h:p=>p[0]>=0?'P liegt noch nicht hinter der x₂x₃-Ebene.':'P liegt noch nicht unter der x₁x₂-Ebene.',e:'Hinten heißt x₁ < 0, unten heißt x₃ < 0.'},
+ {t:`Schau von oben auf P und verändere nacheinander alle Koordinaten. Welche kannst du von oben nicht erkennen?`,start:[3,2,3],o:[X(0),X(1),X(2)],r:2,h:'Diese Koordinate verschiebt P auch von oben sichtbar.',e:'Von oben liegen alle Punkte mit gleichem x₁ und x₂ übereinander. Jede Ansicht verschluckt eine Richtung.'},
+ {t:`Spiegle den Punkt Q(4 | 3 | 2) an der x₁x₂-Ebene. Lege P auf den Spiegelpunkt.`,start:[4,3,2],eb:0,c:p=>eq(p,[4,3,-2]),h:p=>eq(p,[4,3,2])?'Das ist noch Q selbst.':'Der Spiegelpunkt liegt senkrecht unter Q, gleich weit von der Ebene entfernt.',e:'Nur das Vorzeichen von x₃ wechselt.'}
+];
+/* ---- Station 4 ---- */
+const S4=[
+ {z:[2,1],n:3,t:'Im Bild siehst du nur die Markierung ✕, keine Hilfslinien. Finde drei verschiedene Punkte im Raum, die im Bild genau dort liegen.',c:()=>true,h:'',e:'Von einem Punkt zum nächsten: 2 nach vorn, 1 nach rechts, 1 nach oben. Im Bild hebt sich das auf. Drehe das Bild: Die Punkte liegen auf einer Geraden, genau in Blickrichtung.'},
+ {z:[3,0],n:1,t:`Die Markierung ✕ scheint auf der ${X(1)}-Achse zu liegen. Finde einen Punkt, der im Bild dort liegt, aber nicht auf der ${X(1)}-Achse.`,c:p=>!(p[0]===0&&p[2]===0),h:'Dieser Punkt liegt wirklich auf der x₂-Achse. Suche einen anderen.',e:'Ob ein Punkt auf einer Achse liegt, sieht man dem Bild allein nicht an.'},
+ {z:[1,-1],n:1,t:'Jetzt gibt es eine Zusatzangabe: P liegt in der x₁x₂-Ebene. Finde P.',c:p=>p[2]===0,h:'Im Bild passt es, aber P liegt nicht in der x₁x₂-Ebene.',e:'Mit x₃ = 0 bleibt nur P(2 | 2 | 0). Eine passende Zusatzangabe macht den Punkt eindeutig.'},
+ {z:[2,1],o:['Der Fußpunkt der senkrechten Hilfslinie ist eingezeichnet.','Die Koordinate x₁ = 4 ist angegeben.','Im Bild liegt P zwei Einheiten rechts vom Ursprung.','P liegt in der x₂x₃-Ebene.'],r:2,t:'Welche Angabe hilft nicht, P eindeutig zu bestimmen?',h:'Mit dieser Angabe bleibt nur ein einziger Punkt übrig.',e:'Diese Angabe steckt schon im Bild. Die anderen drei liefern die fehlende Information.'}
+];
+const zufall=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function neuerPunkt(neg,alt){
+  for(;;){
+    const p=neg?[zufall(-2,5),zufall(-2,6),zufall(-2,5)]:[zufall(1,5),zufall(1,6),zufall(1,5)];
+    if(p.includes(0)||new Set(p).size<3) continue;              // Vertauschungen sollen erkennbar sein
+    if(neg&&!p.some(v=>v<0)) continue;
+    const [u,v]=bild(p);
+    if(u<-3.5||u>6||v<-3.5||v>5) continue;
+    if(alt&&eq(alt,p)) continue;
+    return p;
+  }
+}
+/* ===ENDE KERN=== */
+
+const $=s=>document.querySelector(s);
+const TITEL=['Orientieren','Punkte ablesen','Punkte einzeichnen','Ein Bild, viele Punkte','Dem Auge misstrauen'];
+const UNTER=['Einen Punkt durch den Raum steuern','Hilfslinien lesen, von leicht bis knapp','Mit Hilfslinien Schritt für Schritt zu P','Warum das Schrägbild mehrdeutig ist','Rechteck, Schnittpunkt, Dreieck – wirklich?'];
+const ZEIT=[15,15,15,15,25];
+const HEFT=[
+ `<p>P(${X(0)} | ${X(1)} | ${X(2)}): ${X(0)} nach vorn, ${X(1)} nach rechts, ${X(2)} nach oben.</p><p>Eine Koordinate 0: P liegt in einer Koordinatenebene. Zwei Koordinaten 0: P liegt auf einer Achse.</p>`,
+ `<p>Ablesen: von P senkrecht zum Fußpunkt in der x₁x₂-Ebene, das ist ${X(2)}. Vom Fußpunkt parallel zur x₂-Achse bis zur x₁-Achse, das ist ${X(1)}. Dort ${X(0)} ablesen.</p>`,
+ `<p>Einzeichnen: auf der x₁-Achse starten, parallel zur x₂-Achse weiter, dann parallel zur x₃-Achse. Hilfslinien stricheln und stehen lassen.</p>`,
+ `<p>Zu jeder Stelle im Schrägbild gehören unendlich viele Punkte im Raum. Eindeutig wird ein Punkt erst durch Hilfslinien, eine Koordinate oder eine Lageangabe.</p>`,
+ `<p>Das Schrägbild verändert im Allgemeinen Winkel und Längen. Parallele Strecken bleiben im Bild parallel. Umgekehrt gilt das nicht.</p><p>Verlass dich auf Koordinaten, nicht auf das Auge.</p>`];
+
+/* ---------- Zustand ---------- */
+const N=[S1.length,9,6,S4.length,FAELLE.length];
+const Z=N.map(n=>({i:0,fertig:new Set(),auf:Array(n).fill(null),cam:{...SB}}));
+let akt=-1, hilfe='weg', ebenen=[false,false,false], k=1, anim=0;
+const st=()=>Z[akt];
+function aufgabe(){
+  const s=st();
+  if(!s.auf[s.i]) s.auf[s.i]=neueAufgabe(akt,s.i);
+  return s.auf[s.i];
+}
+function neueAufgabe(a,i,alt){
+  const basis={m:'',ok:false,versuche:0,falsch:[]};
+  if(a===0) return {...basis,q:(S1[i].start||[0,0,0]).slice()};
+  if(a===1) return {...basis,p:neuerPunkt(i>=3&&i%3!==0,alt),q:[0,0,0],geist:null};
+  if(a===2) return {...basis,p:neuerPunkt(i>=2&&i!==4,alt),tipps:[],cur:[0,0]};
+  if(a===3) return {...basis,q:[0,0,0],gef:[]};
+  return {...basis,tipp:null,lote:false,koord:false};
+}
+const drehbar=()=>{const a=aufgabe();return akt===0||akt===3||(akt===4?a.tipp!==null:a.ok||a.gezeigt);};
+
+/* ---------- Zeichnen ---------- */
+const E=50, BW=650, BH=600, MITTE=[2,2,1.5], UM=[-5.4,6.6];       // Bildfenster in LE
+function projektor(c){
+  const M=kamera(c), o=bild(MITTE);
+  return p=>{const d=sub(p,MITTE);return [(dot(M[0],d)+o[0]-UM[0])*E,(UM[1]-dot(M[1],d)-o[1])*E];};
+}
+const n1=v=>v.toFixed(1);
+function zeichne(){
+  const svg=$('#bild'); if(!svg) return;
+  const c=st().cam, P=projektor(c), m=c.mix, M=kamera(c), a=aufgabe(); let h='';
+  k=Math.max(.8,Math.min(2,Math.max(BW/(svg.clientWidth||BW),BH/(svg.clientHeight||BH))));
+  const linie=(p,q,f,w,extra='')=>{const A=P(p),B=P(q);h+=`<path d="M${n1(A[0])} ${n1(A[1])}L${n1(B[0])} ${n1(B[1])}" stroke="${f}" stroke-width="${n1(w*k)}" fill="none" stroke-linecap="round" ${extra}/>`;};
+  const strich=`stroke-dasharray="${n1(7*k)} ${n1(6*k)}"`;
+  const text=(x,y,t,f,g,anker='middle')=>{h+=`<text x="${n1(x)}" y="${n1(y+g*k*.35)}" fill="${f}" font-size="${n1(g*k)}" text-anchor="${anker}">${t}</text>`;};
+  const kreis=(p,r,f,extra='')=>{const A=P(p);h+=`<circle cx="${n1(A[0])}" cy="${n1(A[1])}" r="${n1(r*k)}" fill="${f}" ${extra}/>`;};
+  const flaeche=(pts,f,o)=>{h+=`<path d="M${pts.map(p=>P(p).map(n1).join(' ')).join('L')}Z" fill="${f}" fill-opacity="${o}"/>`;};
+  // Kästchenpapier, nur im Schrägbild
+  if(m>.02){const g=['',''];for(let u=-40;u<=44;u++){const v=u/2,q=u%2?0:1;g[q]+=`M${(v-UM[0])*E} -700V1300M-900 ${(UM[1]-v)*E}H1600`;}
+    h+=`<g opacity="${m.toFixed(2)}" fill="none"><path d="${g[0]}" stroke="var(--surface-sunken)"/><path d="${g[1]}" stroke="#28303C"/></g>`;}
+  // Boden
+  flaeche([[-2,-2,0],[6,-2,0],[6,6,0],[-2,6,0]],'#8FA3C0',.07);
+  if(m<.98) for(let i=-2;i<=6;i++){const o=`opacity="${((1-m)*.8).toFixed(2)}"`;linie([i,-2,0],[i,6,0],'var(--line-2)',1,o);linie([-2,i,0],[6,i,0],'var(--line-2)',1,o);}
+  if(akt===0){
+    if(ebenen[0])flaeche([[-2,-2,0],[6,-2,0],[6,6,0],[-2,6,0]],'var(--k3)',.2);
+    if(ebenen[1])flaeche([[-2,0,-2],[6,0,-2],[6,0,5],[-2,0,5]],'var(--k2)',.2);
+    if(ebenen[2])flaeche([[0,-2,-2],[0,6,-2],[0,6,5],[0,-2,5]],'var(--k1)',.2);
+  }
+  // Achsen
+  const F=['var(--k1)','var(--k2)','var(--k3)'];
+  for(let i=0;i<3;i++){
+    const e=[0,0,0];e[i]=1;
+    const dx=M[0][i],dy=-M[1][i],L=Math.hypot(dx,dy);
+    linie(mul(e,-2.5),[0,0,0],'var(--line-3)',1.5);linie([0,0,0],mul(e,MAX[i]+.7),F[i],2);
+    if(L<.2) continue;
+    let nx=-dy/L,ny=dx/L;
+    if(i===1?ny<0:(nx>0||(Math.abs(nx)<.05&&ny<0))){nx=-nx;ny=-ny;}
+    const S=P(mul(e,MAX[i]+.75)),ux=dx/L,uy=dy/L,g=10*k;
+    h+=`<path d="M${n1(S[0])} ${n1(S[1])}l${n1(-ux*g-uy*g*.45)} ${n1(-uy*g+ux*g*.45)}l${n1(uy*g*.9)} ${n1(-ux*g*.9)}z" fill="${F[i]}"/>`;
+    text(S[0]+nx*22*k,S[1]+ny*22*k,`x<tspan font-size="${n1(14*k)}" dy="${n1(5*k)}">${i+1}</tspan>`,F[i],24);
+    for(let j=-2;j<=MAX[i];j++){ if(!j) continue;
+      const T=P(mul(e,j));
+      h+=`<path d="M${n1(T[0]-nx*4*k)} ${n1(T[1]-ny*4*k)}L${n1(T[0]+nx*4*k)} ${n1(T[1]+ny*4*k)}" stroke="var(--fg-3)" stroke-width="${n1(1.4*k)}"/>`;
+      if(L>.4) text(T[0]+nx*13*k,T[1]+ny*13*k,zahl(j),'var(--fg-3)',14);
+    }
+  }
+  // Bausteine
+  const weg=(p,o='')=>{const A=[p[0],0,0],B=[p[0],p[1],0];linie([0,0,0],A,F[0],4.5,o);linie(A,B,F[1],3.2,strich+o);linie(B,p,F[2],3.2,strich+o);if(!o){kreis(A,4.5,F[0]);kreis(B,4.5,F[1]);}};
+  const quader=p=>{const[x,y,z]=p,e=[];flaeche([[x,0,0],[x,y,0],[x,y,z],[x,0,z]],F[0],.09);flaeche([[0,y,0],[x,y,0],[x,y,z],[0,y,z]],F[1],.09);flaeche([[0,0,z],[x,0,z],[x,y,z],[0,y,z]],F[2],.12);
+    for(let i=0;i<3;i++)for(const s of [0,1])for(const t of [0,1]){const u=(i+1)%3,v=(i+2)%3,A=[0,0,0],B=[0,0,0];A[u]=B[u]=s*p[u];A[v]=B[v]=t*p[v];B[i]=p[i];if(!eq(A,B))e.push([A,B]);}
+    e.forEach(([A,B])=>linie(A,B,'var(--fg-4)',1.4));};
+  const lot=p=>{const B=[p[0],p[1],0];linie(B,p,F[2],3.2,strich);kreis(B,4.5,F[2]);};
+  const hilfslinien=(p,art)=>{if(art==='quader')quader(p);if(art==='quader'||art==='weg')weg(p);if(art==='lot')lot(p);};
+  const marke=(p,n,f='#fff')=>{const A=P(p);kreis(p,16,f,'fill-opacity=".13"');kreis(p,7.5,f,'stroke="#07090D" stroke-width="2"');if(n)text(A[0]+15*k,A[1]-18*k,n,f,24,'start');};
+  const kreuz=z=>{const x=(z[0]-UM[0])*E,y=(UM[1]-z[1])*E,r=9*k;h+=`<path d="M${x-r} ${y-r}L${x+r} ${y+r}M${x-r} ${y+r}L${x+r} ${y-r}" stroke="#fff" stroke-width="${n1(2.6*k)}"/>`;};
+
+  if(akt===0){
+    if(st().i===6)marke([4,3,2],'Q','var(--fg-3)');
+    hilfslinien(a.q,hilfe);marke(a.q,'P');
+  }else if(akt===1){
+    const stufe=Math.floor(st().i/3), art=['quader','weg','lot'][stufe];
+    hilfslinien(a.p,a.ok||a.gezeigt?'quader':art);
+    if(a.geist&&!a.ok){weg(a.geist,' opacity=".45"');marke(a.geist,eq(bild(a.geist),bild(a.p))?'':'deiner','var(--warn)');}
+    marke(a.p,'P');
+  }else if(akt===2){
+    const T=a.tipps, s2=z=>[0,z[0],z[1]];                       // Bildstelle als Raumpunkt mit x₁ = 0 (nur im Schrägbild)
+    if(a.ok||a.gezeigt){quader(a.p);weg(a.p);marke(a.p,'P');}
+    else{
+      let vor=[0,0];
+      T.forEach((z,i)=>{const fr=st().i<4;if(fr)linie(s2(vor),s2(z),F[i],i?2.6:3.4,i?strich:'');
+        if(fr&&i<2)kreis(s2(z),5,F[i]);else marke(s2(z),'P');vor=z;});
+      if(document.activeElement===svg&&a.taste){const x=(a.cur[0]-UM[0])*E,y=(UM[1]-a.cur[1])*E;h+=`<circle cx="${x}" cy="${y}" r="${n1(11*k)}" fill="none" stroke="#fff" stroke-width="2"/>`;}
+    }
+  }else if(akt===3){
+    const A=S4[st().i];
+    if(a.gef.length>1&&m<.98){const d=[2,1,1],o=a.gef[0],t0=-1.2-o[0]/2,t1=3.4-o[0]/2;linie(add(o,mul(d,t0)),add(o,mul(d,t1)),'var(--fg-3)',1.4,strich);}
+    a.gef.forEach((p,i)=>{if(m<.98)lot(p);marke(p,m<.98?'P'+'₁₂₃'[i]:'','var(--ok)');});
+    if(!A.o&&!a.ok){hilfslinien(a.q,'weg');marke(a.q,m<.98||!eq(bild(a.q),A.z)?'P':'');}
+    if(m>.98)kreuz(A.z);
+  }else{
+    const A=FAELLE[st().i],namen=Object.keys(A.p),pt=Object.values(A.p);
+    if(a.lote)pt.forEach(p=>{if(p[2])lot(p);else kreis(p,4,F[2]);});
+    if(A.k===KREIS4&&(m>.98||A.normal))flaeche(pt,'#fff',.1);
+    A.k.forEach(([i,j])=>linie(pt[i],pt[j],'#fff',4.2));
+    const S=pt.map(P),cx=S.reduce((s,q)=>s+q[0],0)/S.length,cy=S.reduce((s,q)=>s+q[1],0)/S.length;
+    pt.forEach((p,i)=>{
+      const verst=A.versteckt&&A.versteckt.includes(namen[i])&&m>.98;
+      if(!verst||a.lote||a.koord)kreis(p,6,'#fff');
+      if(verst&&!a.koord) return;
+      let dx=S[i][0]-cx,dy=S[i][1]-cy;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;
+      if(verst&&i===0){dx=-.7;dy=-.7;} if(verst&&i===3){dx=.7;dy=-.7;}
+      const txt=a.koord?koord(namen[i],p):namen[i],g=a.koord?17:23,br=txt.length*g*k*.46;      // geschätzte Textbreite
+      let x=S[i][0]+dx*20*k;if(a.koord&&Math.abs(dx)>.3)x+=Math.sign(dx)*(br/2-8*k);
+      x=Math.max(br/2+6,Math.min(BW-br/2-6,x));                                                // im Bild halten
+      const y=Math.max(14*k,Math.min(BH-12*k,S[i][1]+dy*20*k));
+      text(x,y,txt,'#fff',g);
+    });
+    if(a.ok&&A.normal&&a.wahr) pt.forEach((p,i)=>{const w=winkel(sub(pt[(i+1)%4],p),sub(pt[(i+3)%4],p));const x=S[i][0]+(cx-S[i][0])*.24,y=S[i][1]+(cy-S[i][1])*.24;text(x,y,Math.round(w)+'°','var(--a-ink)',16);});
+  }
+  svg.innerHTML=h;
+  svg.classList.toggle('dreh',drehbar());
+  svg.classList.toggle('tipp',akt===2&&!drehbar());
+  $('#modus').textContent=m>.98?'Schrägbild':'gedreht';
+}
+function fahre(ziel){
+  cancelAnimationFrame(anim);const s=st(),v={...s.cam},t0=performance.now();
+  let dth=((ziel.th-v.th+540)%360)-180;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches||document.hidden){s.cam={...ziel};zeichne();return;}
+  const schritt=t=>{if(st()!==s)return;const q=Math.min(1,(t-t0)/900),w=q*q*(3-2*q);
+    s.cam=q===1?{...ziel}:{th:v.th+dth*w,el:v.el+(ziel.el-v.el)*w,mix:v.mix+(ziel.mix-v.mix)*w};zeichne();if(q<1)anim=requestAnimationFrame(schritt);};
+  anim=requestAnimationFrame(schritt);
+}
+
+/* ---------- Oberfläche ---------- */
+/* kleine Vorschau je Station, gezeichnet mit derselben Projektion */
+function mini(i){
+  const P=projektor(i===3?{th:62,el:30,mix:0}:SB),F=['var(--k1)','var(--k2)','var(--k3)'],A=FAELLE[0],pt=Object.values(A.p);let h='';
+  const z=q=>P(q).map(n1).join(' '),l=(a,b,f,w,d)=>{h+=`<path d="M${z(a)}L${z(b)}" stroke="${f}" stroke-width="${w}" fill="none" stroke-linecap="round" ${d?'stroke-dasharray="15 13"':''}/>`;};
+  const fl=(q,f,o)=>{h+=`<path d="M${q.map(z).join('L')}Z" fill="${f}" fill-opacity="${o}"/>`;},pk=(q,r=14)=>{const s=P(q);h+=`<circle cx="${n1(s[0])}" cy="${n1(s[1])}" r="${r*2}" fill="#fff" fill-opacity=".13"/><circle cx="${n1(s[0])}" cy="${n1(s[1])}" r="${r}" fill="#fff"/>`;};
+  const weg=p=>{l([0,0,0],[p[0],0,0],F[0],9);l([p[0],0,0],[p[0],p[1],0],F[1],6,1);l([p[0],p[1],0],p,F[2],6,1);};
+  fl([[0,0,0],[6,0,0],[6,6,0],[0,6,0]],i?'#8FA3C0':F[2],i?.1:.35);
+  for(let a=0;a<3;a++){const e=[0,0,0];e[a]=1;l(mul(e,-1),[0,0,0],'var(--line-3)',3);l([0,0,0],mul(e,MAX[a]+.6),F[a],4);}
+  if(i===0)pk([3,4,0]);
+  if(i===1){const[x,y,c]=[4,5,3];fl([[x,0,0],[x,y,0],[x,y,c],[x,0,c]],F[0],.14);fl([[0,y,0],[x,y,0],[x,y,c],[0,y,c]],F[1],.14);fl([[0,0,c],[x,0,c],[x,y,c],[0,y,c]],F[2],.18);weg([x,y,c]);pk([x,y,c]);}
+  if(i===2){weg([3,4,4]);pk([3,4,4]);}
+  if(i===3){l([-1.6,1.2,.2],[6,5,4],'var(--fg-2)',4,1);[[0,2,1],[2,3,2],[4,4,3]].forEach(q=>{l([q[0],q[1],0],q,F[2],5,1);pk(q,12);});}
+  if(i===4){fl(pt,'#fff',.12);A.k.forEach(([a,b])=>l(pt[a],pt[b],'#fff',8));pt.forEach(q=>pk(q,11));}
+  return `<svg viewBox="20 40 590 500" aria-hidden="true">${h}</svg>`;
+}
+function startseite(){
+  akt=-1;cancelAnimationFrame(anim);document.body.classList.remove('arbeit');$('#station').hidden=true;$('#start').hidden=false;
+  $('#liste').innerHTML=TITEL.map((t,i)=>{const f=Z[i].fertig.size;return `<li><a href="#station${i+1}">${mini(i)}<span class="in"><b><span class="nr">${i+1}</span>${t}</b><span class="t">${UNTER[i]}</span><span class="zeit ${f===N[i]?'fertig':''}">${f===N[i]?'Fertig':f?`${f} von ${N[i]} gelöst`:`ca. ${ZEIT[i]} min`}</span></span></a></li>`;}).join('');
+}
+function station(n){
+  cancelAnimationFrame(anim);akt=n;document.body.classList.add('arbeit');$('#start').hidden=true;const el=$('#station');el.hidden=false;
+  el.innerHTML=`<header class="leiste"><a class="zur" href="#">← Übersicht</a><h1>${TITEL[n]}</h1><nav aria-label="Stationen">${TITEL.map((t,i)=>`<a href="#station${i+1}" title="${t}" aria-label="Station ${i+1}: ${t}" ${i===n?'aria-current="page"':''}>${i+1}<span class="fort"><i></i></span></a>`).join('')}</nav></header>
+  <div class="feld"><div class="auftrag" id="auftrag"></div>
+   <div class="szene"><svg id="bild" viewBox="0 0 ${BW} ${BH}" tabindex="0" role="img"></svg><p class="modus" id="modus"></p><div class="ansichten" id="ansichten"></div></div>
+   <div class="bedien" id="bedien"></div></div>`;
+  maus($('#bild'));panel();
+}
+const tupel=(z,fest)=>`<div class="tupel ${fest?'fest':''}"><span>P(</span>${[0,1,2].map(z).join('<span class="strich">|</span>')}<span>)</span></div>`;
+const steller=q=>tupel(i=>`<div role="group" aria-label="x${i+1}"><span class="n x${i+1}">x<sub>${i+1}</sub></span><button data-st="${i},1" aria-label="x${i+1} vergrößern" ${q[i]>=MAX[i]?'disabled':''}>+</button><output class="x${i+1}">${zahl(q[i])}</output><button data-st="${i},-1" aria-label="x${i+1} verkleinern" ${q[i]<=MIN[i]?'disabled':''}>−</button></div>`);
+const loesung=p=>tupel(i=>`<div><output class="x${i+1}">${zahl(p[i])}</output></div>`,1);
+const wahl=(o,a,r)=>`<div class="wahl">${o.map((t,i)=>`<button class="btn ${a.ok&&i===r?'richtig':a.falsch.includes(i)?'falsch':''}" data-w="${i}" ${a.ok||a.falsch.includes(i)?'disabled':''}>${t}</button>`).join('')}</div>`;
+const knopf=(akz,id,t,x='')=>`<button class="btn ${akz?'haupt':''}" data-a="${id}" ${x}>${t}</button>`;
+function panel(){
+  const s=st(),a=aufgabe(),i=s.i;let auf='',b='';
+  const chips=`<p class="zaehler">Aufgabe ${i+1} von ${N[akt]}</p><div class="chips" role="group" aria-label="Aufgaben">${Array.from({length:N[akt]},(_,j)=>`<button data-i="${j}" class="${s.fertig.has(j)?'ok':''}" aria-pressed="${j===i}" aria-label="Aufgabe ${j+1}${s.fertig.has(j)?', gelöst':''}"><i></i></button>`).join('')}</div>`;
+  const weiter=()=>i<N[akt]-1?knopf(1,'weiter','Weiter'):akt<4?knopf(1,'station','Nächste Station'):knopf(1,'start','Zur Übersicht');
+  const melde=a.m?`<div class="meldung ${a.ok?'ok':a.info?'':'warn'}">${a.m}</div>`:'';
+  if(akt===0){
+    const A=S1[i];auf=`<p class="frage-t">${A.t}</p>`;
+    b=steller(a.q)+(A.o?wahl(A.o,a,A.r):'')+`<div role="status">${melde}</div><div class="reihe">${a.ok?weiter():A.o?'':knopf(1,'pruef','Prüfen')}</div>`;
+  }else if(akt===1){
+    const f=Math.floor(i/3);
+    auf=`<p class="frage-t">Lies die Koordinaten von P ab.</p><p class="klein">${['Alle Hilfslinien des Quaders sind da.','Nur noch der Weg vom Ursprung zu P. Achte auf negative Werte.','Nur noch die senkrechte Hilfslinie mit ihrem Fußpunkt in der x₁x₂-Ebene.'][f]}</p>`;
+    b=(a.ok||a.gezeigt?loesung(a.p):steller(a.q))+`<div role="status">${melde}</div><div class="reihe">${a.ok||a.gezeigt?(a.ok?weiter():'')+knopf(!a.ok,'neu','Neuer Punkt'):knopf(1,'pruef','Prüfen')+(a.versuche>1?knopf(0,'zeig','Lösung zeigen'):'')}</div>`;
+  }else if(akt===2){
+    const frei=i>=4,n=a.tipps.length;
+    auf=`<p class="frage-t">Zeichne ${koord('P',a.p)} ein.</p><p class="klein">${frei?'Diesmal ohne Zwischenschritte: Denk dir die Hilfslinien und tippe direkt auf P.':'Tippe dreimal: Stelle auf der x₁-Achse, Fußpunkt in der x₁x₂-Ebene, dann P.'}</p>`;
+    b=`${a.ok||a.gezeigt||frei?'':`<p class="klein">${['Tippe jetzt auf die Stelle auf der x₁-Achse.','Tippe jetzt auf den Fußpunkt.','Tippe jetzt auf P.','Prüfe deine Zeichnung.'][n]}</p>`}<div role="status">${melde}</div><div class="reihe">${a.ok||a.gezeigt?(a.ok?weiter():'')+knopf(!a.ok,'neu','Neuer Punkt'):knopf(1,'pruef','Prüfen',n<(frei?1:3)?'disabled':'')+knopf(0,'zurueck','Schritt zurück',n?'':'disabled')+(a.versuche>1?knopf(0,'zeig','Lösung zeigen'):'')}</div>`;
+  }else if(akt===3){
+    const A=S4[i];auf=`<p class="frage-t">${A.t}</p>`;
+    const g=a.gef.length?`<ul class="gefunden">${a.gef.map((p,j)=>`<li>${koord(A.n>1?'P'+'₁₂₃'[j]:'P',p)}</li>`).join('')}</ul>`:'';
+    b=(A.o?wahl(A.o,a,A.r):a.ok?'':steller(a.q))+g+`<div role="status">${melde}</div><div class="reihe">${a.ok?weiter():A.o?'':knopf(1,'pruef','Punkt festhalten')}</div>`;
+  }else{
+    const A=FAELLE[i];auf=`<p class="frage-t">${A.f}</p><p class="klein">${a.tipp===null?'Was vermutest du auf den ersten Blick?':a.ok?'':`Deine Vermutung: ${A.o[a.tipp]}. Untersuche die Figur und entscheide dann endgültig.`}</p>`;
+    b=(a.tipp===null?`<div class="wahl">${A.o.map((t,j)=>`<button class="btn" data-w="${j}">${t}</button>`).join('')}</div>`
+      :`<div class="reihe"><button class="btn" data-a="lote" aria-pressed="${a.lote}">Hilfslinien</button><button class="btn" data-a="koord" aria-pressed="${a.koord}">Koordinaten</button></div>`+wahl(A.o,a,A.r))
+      +`<div role="status">${melde}</div>`+(a.ok?`<div class="reihe">${knopf(0,'wahr',A.normal?'Senkrecht draufschauen':'Aufschlussreiche Ansicht')}${weiter()}</div>`:'');
+  }
+  if(s.fertig.size===N[akt]) b+=`<div class="heft"><h2>Für dein Regelheft</h2>${HEFT[akt]}</div>`;
+  $('#auftrag').innerHTML=chips+auf;$('#bedien').innerHTML=b;
+  const d=drehbar();
+  $('#ansichten').innerHTML=(d?`<div role="group" aria-label="Ansicht"><button class="btn" data-v="sb">Schrägbild</button><button class="btn" data-v="oben">Von oben</button><button class="btn" data-v="vorn">Von vorn</button><button class="btn" data-v="rechts">Von rechts</button></div>`:'<p>Drehen kannst du nach deiner Antwort.</p>')
+   +(akt===0?`<div role="group" aria-label="Einblenden"><button class="btn" data-h="quader" aria-pressed="${hilfe==='quader'}">Quader</button><button class="btn" data-e="0" aria-pressed="${ebenen[0]}">x₁x₂-Ebene</button><button class="btn" data-e="1" aria-pressed="${ebenen[1]}">x₁x₃-Ebene</button><button class="btn" data-e="2" aria-pressed="${ebenen[2]}">x₂x₃-Ebene</button></div>`:'');
+  document.querySelectorAll('.fort i').forEach((e,j)=>{e.style.width=100*Z[j].fertig.size/N[j]+'%';});
+  $('#bild').setAttribute('aria-label',d?'Räumliches Koordinatensystem. Mit den Pfeiltasten drehen.':akt===2?'Koordinatensystem auf Kästchenpapier. Mit den Pfeiltasten den Zeiger bewegen, mit Enter setzen.':'Räumliches Koordinatensystem im Schrägbild.');
+  zeichne();
+}
+const geloest=(a,t)=>{a.ok=true;a.m=t;st().fertig.add(st().i);};
+function pruefe(){
+  const s=st(),a=aufgabe();
+  if(akt===0){const A=S1[s.i];if(A.c(a.q))geloest(a,A.e);else a.m=typeof A.h==='function'?A.h(a.q):A.h;}
+  if(akt===1){const d=diagnose(a.p,a.q);a.versuche++;
+    if(d.ok){a.geist=null;geloest(a,'Richtig. Drehe das Bild und sieh dir den Punkt im Raum an.');}
+    else{a.geist=a.q.slice();a.m=d.t;}}
+  if(akt===2){a.versuche++;const p=a.p,frei=s.i>=4;
+    if(frei){const d=diagnoseBild(p,a.tipps[0]);if(d.ok)geloest(a,'Richtig. Vergleiche mit den Hilfslinien, die du dir gedacht hast.');else a.m=d.t;}
+    else{const soll=[bild([p[0],0,0]),bild([p[0],p[1],0]),bild(p)],T=a.tipps,f=soll.findIndex((z,i)=>!eq(z,T[i]));
+      if(f<0)geloest(a,'Richtig. Drehe das Bild und sieh dir den Weg im Raum an.');
+      else if(f===0)a.m=eq(T[0],[-p[0],-p[0]])?`Auf der ${X(0)}-Achse ist 1 Einheit eine Kästchendiagonale, nicht zwei.`:eq(T[0],mul(soll[0],-1))?`Der erste Schritt geht auf der ${X(0)}-Achse in die falsche Richtung.`:`Der erste Schritt stimmt noch nicht: ${zahl(p[0])} auf der ${X(0)}-Achse.`;
+      else if(f===1)a.m=`Der erste Schritt stimmt. Von dort geht es parallel zur ${X(1)}-Achse um ${zahl(p[1])} weiter.`;
+      else a.m=`Der Fußpunkt stimmt. Von dort geht es parallel zur ${X(2)}-Achse um ${zahl(p[2])} weiter.`;}}
+  if(akt===3){const A=S4[s.i],g=bild(a.q);a.info=false;
+    if(!eq(g,A.z)){const du=A.z[0]-g[0],dv=A.z[1]-g[1];a.m=`Im Bild liegt P noch neben ✕${Math.abs(du)%1?`. Mit ungeradem ${X(0)} triffst du ✕ nie genau`:''}.`;}
+    else if(!A.c(a.q))a.m=A.h;
+    else if(a.gef.some(p=>eq(p,a.q)))a.m='Diesen Punkt hast du schon.';
+    else{a.gef.push(a.q.slice());if(a.gef.length>=A.n)geloest(a,A.e);else{a.info=true;a.m=`Passt. Noch ${A.n-a.gef.length}.`;}}}
+  panel();
+}
+function gewaehlt(j){
+  const s=st(),a=aufgabe();
+  if(akt===4&&a.tipp===null){a.tipp=j;panel();return;}
+  const A=[S1,,,S4,FAELLE][akt][s.i];
+  if(j===A.r){const t=akt===4?(a.tipp===A.r?'Deine Vermutung war richtig. ':'Anders als vermutet. '):'';geloest(a,t+A.e);}
+  else{a.falsch.push(j);a.m=akt===4?'Das passt nicht zu den Koordinaten. Blende sie ein und schau aus mehreren Richtungen.':A.h;}
+  panel();
+}
+document.addEventListener('click',ev=>{
+  if(akt<0) return;
+  const b=ev.target.closest('button');if(!b) return;const d=b.dataset,s=st(),a=aufgabe();
+  const fokus=sel=>{const e=$(sel);if(e&&!e.disabled)e.focus({preventScroll:true});};
+  if(d.st){const [i,r]=d.st.split(',').map(Number);a.q[i]=Math.max(MIN[i],Math.min(MAX[i],a.q[i]+r));if(!a.ok)a.m='';if(akt===1)a.geist=null;panel();fokus(`[data-st="${d.st}"]`);}
+  else if(d.w!==undefined)gewaehlt(+d.w);
+  else if(d.i!==undefined)gehe(+d.i);
+  else if(d.v)fahre({sb:SB,oben:{th:0,el:90,mix:0},vorn:{th:0,el:0,mix:0},rechts:{th:90,el:0,mix:0}}[d.v]);
+  else if(d.h){hilfe=hilfe===d.h?'weg':d.h;panel();fokus('[data-h]');}
+  else if(d.e!==undefined){ebenen[d.e]=!ebenen[d.e];panel();fokus(`[data-e="${d.e}"]`);}
+  else if(d.a==='pruef')pruefe();
+  else if(d.a==='weiter')gehe(s.i+1);
+  else if(d.a==='station')location.hash='station'+(akt+2);
+  else if(d.a==='start')location.hash='';
+  else if(d.a==='neu'){s.auf[s.i]=neueAufgabe(akt,s.i,a.p);s.cam={...SB};cancelAnimationFrame(anim);panel();}
+  else if(d.a==='zeig'){a.gezeigt=true;a.geist=null;a.info=true;a.m='So liegt P im Raum. Versuche es mit einem neuen Punkt.';panel();}
+  else if(d.a==='zurueck'){a.tipps.pop();a.m='';panel();}
+  else if(d.a==='lote'){a.lote=!a.lote;panel();fokus('[data-a="lote"]');}
+  else if(d.a==='koord'){a.koord=!a.koord;panel();fokus('[data-a="koord"]');}
+  else if(d.a==='wahr'){const A=FAELLE[s.i],p=Object.values(A.p);a.wahr=true;fahre(A.normal?ansichtVon(cross(sub(p[1],p[0]),sub(p[3],p[0]))):A.view);}
+});
+function gehe(i){
+  const s=st();cancelAnimationFrame(anim);s.i=i;s.cam={...SB};
+  if(akt===0)ebenen=[0,1,2].map(j=>S1[i].eb===j);
+  panel();
+  if($('#auftrag').getBoundingClientRect().top<0)$('#auftrag').scrollIntoView({block:'start'});
+}
+function setze(z){
+  const a=aufgabe(),max=st().i>=4?1:3;
+  if(a.tipps.length>=max)a.tipps[max-1]=z;else a.tipps.push(z);
+  a.m='';panel();
+}
+function dreheUm(dx,dy){
+  const c=st().cam;cancelAnimationFrame(anim);
+  c.th-=dx*.4;c.el=Math.max(0,Math.min(90,c.el+dy*.4));c.mix=Math.max(0,c.mix-Math.hypot(dx,dy)/60);zeichne();
+}
+function maus(svg){
+  let l=null;
+  svg.addEventListener('pointerdown',e=>{if(!drehbar())return;l=[e.clientX,e.clientY];svg.setPointerCapture(e.pointerId);});
+  svg.addEventListener('pointermove',e=>{if(!l)return;dreheUm(e.clientX-l[0],e.clientY-l[1]);l=[e.clientX,e.clientY];});
+  for(const t of ['pointerup','pointercancel'])svg.addEventListener(t,()=>{l=null;});
+  svg.addEventListener('click',e=>{
+    if(akt!==2||drehbar())return;
+    const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    aufgabe().taste=false;
+    setze([Math.round((q.x/E+UM[0])*2)/2,Math.round((UM[1]-q.y/E)*2)/2]);
+  });
+  svg.addEventListener('keydown',e=>{
+    const r={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];
+    if(r&&drehbar()){dreheUm(r[0]*12,-r[1]*12);e.preventDefault();}
+    else if(r&&akt===2){const a=aufgabe();a.taste=true;a.cur=[Math.max(-5,Math.min(7,a.cur[0]+r[0]/2)),Math.max(-5,Math.min(6,a.cur[1]+r[1]/2))];zeichne();e.preventDefault();}
+    else if((e.key==='Enter'||e.key===' ')&&akt===2&&!drehbar()&&aufgabe().taste){setze(aufgabe().cur.slice());e.preventDefault();}
+  });
+  svg.addEventListener('blur',zeichne);
+}
+function route(){const m=/^#station([1-5])$/.exec(location.hash);if(m)station(+m[1]-1);else startseite();scrollTo(0,0);}
+addEventListener('hashchange',route);
+addEventListener('resize',()=>{if(akt>=0)zeichne();});
+route();
+</script>
+<script src="../../../assets/qr-teilen.js" defer></script>
+</body>
+</html>

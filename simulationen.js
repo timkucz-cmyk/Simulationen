@@ -198,6 +198,19 @@ window.SIMULATIONEN = [
     datum: "2026-11-04"
   },
   {
+    id: "punkte-im-raum",
+    titel: "Punkte im Raum",
+    fach: "mathe",
+    stufen: ["E"],
+    thema: "Analytische Geometrie",
+    beschreibung: "Punkte ablesen und einzeichnen, Täuschungen im Schrägbild aufdecken",
+    pfad: "sims/mathe/punkte-im-raum/",
+    vorschau: "sims/mathe/punkte-im-raum/vorschau.png",
+    sozialform: "Einzel- und Partnerarbeit",
+    dauer: "5 Stationen, je 15–25 min",
+    datum: "2026-12-27"
+  },
+  {
     id: "extremwerte",
     titel: "Extremwerte in Sachaufgaben",
     fach: "mathe",

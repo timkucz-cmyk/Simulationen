@@ -18,7 +18,8 @@ Mathe-/Physikunterricht am LMG Uetersen. Kein Build, keine Frameworks.
   Leitfrage, feiner weißer Rahmen; Stylesheet `sims/plakate/plakat.css` einbinden (aus `sims/<fach>/<id>/`:
   `../../plakate/plakat.css`), `<html class="plakat kursraum">` (Hellblau). Hochformatige Motive als breiten Kopf
   mit Motiv rechts und unscharf verlängertem Hintergrund setzen (`background-position:right center`). Akzent für
-  Mathe-Simulationen noch nicht festgelegt – bei der ersten Mathe-Simulation Tim fragen. Bestehende Simulationen
+  Mathe-Simulationen (Tim, 27.12.2026): Rot `#FF7A6B`, `<html class="plakat mathe">`; Farbwerte lokal in der
+  Simulation setzen (Vorlage: `html.plakat.mathe` in `sims/mathe/punkte-im-raum/index.html`). Bestehende Simulationen
   bleiben im hellen LMG-Design; die Startseite/der Katalog ebenfalls.
 - Stufe „Sonstiges“ (`id: "sonstiges"`, Tim, 29.11.2026): für Simulationen ohne Klassenstufe, z. B. die
   Wissensplakat-Simulationen; deren Zurück-Link zeigt auf `katalog.html?stufe=sonstiges&fach=…`.
