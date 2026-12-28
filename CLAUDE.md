@@ -33,5 +33,5 @@ Mathe-/Physikunterricht am LMG Uetersen. Kein Build, keine Frameworks.
   Pflicht: Zurück-Link `.backlink` oben im Kopf auf `../../../katalog.html?stufe=…&fach=…`
   (Vorlage: `sims/physik/reihe-parallel/index.html`) und vor `</body>`
   `<script src="../../../assets/qr-teilen.js" defer></script>` – setzt rechts neben den Zurück-Link
-  den Knopf „QR-Code“ zum Teilen der Seite (Tim, 23.11.2026).
+  die Knöpfe „Link kopieren“ und „QR-Code“ zum Teilen der Seite (Tim, 23.11. und 28.12.2026).
 - Texte auf Deutsch mit korrekten Umlauten und „deutschen Anführungszeichen“.

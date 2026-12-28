@@ -232,6 +232,7 @@ Tim: Alle LMG-Plattformen zeigen oben rechts einen Knopf „QR-Code“, damit di
 aktuelle Seite per Beamer teilen kann. Umsetzung: `assets/qr-teilen.js` (klassisches Skript,
 ohne Abhängigkeiten, auch über `file://`). Es hängt den Knopf automatisch in `.st-leiste-innen`
 (Startseite), in `header.kopf .krumen` (Katalog) und neben `.backlink` (Simulationen) ein; ein
-Klick öffnet ein Fenster mit großem QR-Code der aktuellen Adresse und „Link kopieren“. Der Code
+Klick öffnet ein Fenster mit großem QR-Code der aktuellen Adresse und „Link kopieren“. Links neben dem
+Knopf steht seit 28.12.2026 „Link kopieren“ für dieselbe Adresse (schmal nur Symbole). Der Code
 ist immer schwarz auf weiß. Andere Plattformen übernehmen die Datei unverändert (die Lerntheke
 hat dieselbe Datei unter `app/qr-teilen.js`).
